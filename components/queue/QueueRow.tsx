@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Badge } from "@/components/ui/Badge";
@@ -20,6 +21,7 @@ export function QueueRow({
   editable,
   onMove,
   onRemove,
+  action = null,
 }: {
   item: SubmissionRow;
   position: number;
@@ -28,6 +30,8 @@ export function QueueRow({
   editable: boolean;
   onMove: (id: string, delta: -1 | 1) => void;
   onRemove: (id: string) => void;
+  /** An extra control, shown first (the draft room's Draft button). */
+  action?: ReactNode;
 }) {
   const {
     attributes,
@@ -57,8 +61,12 @@ export function QueueRow({
           </Badge>
         </p>
       </div>
+      {action && !editable ? (
+        <div className={styles.controls}>{action}</div>
+      ) : null}
       {editable ? (
         <div className={styles.controls}>
+          {action}
           <button
             type="button"
             ref={setActivatorNodeRef}

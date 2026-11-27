@@ -11,6 +11,7 @@ import { InvitePanel } from "@/components/leagues/InvitePanel";
 import { STATUS_LABEL, STATUS_TONE } from "@/components/leagues/status";
 import { LocalTime } from "@/components/LocalTime";
 import { Badge } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { getSessionUser } from "@/lib/auth/session";
@@ -68,6 +69,13 @@ export default async function LeagueOverviewPage({
           </Badge>
         }
       />
+      {drafting ? (
+        <div className={styles.wide}>
+          <ButtonLink href={`/leagues/${leagueId}/draft`} size="lg">
+            Go to the draft room
+          </ButtonLink>
+        </div>
+      ) : null}
       {preDraft ? null : (
         <div className={styles.wide}>
           <Panel title="Draft status">

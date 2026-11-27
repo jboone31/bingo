@@ -176,4 +176,14 @@ describe("EventFeed", () => {
     expect(seqs(feed.snapshot)).toEqual([59, 60, 61]);
     expect(fake.fetchAfter).not.toHaveBeenCalled();
   });
+
+  it("catches up from a given seq when there are no initial events", async () => {
+    const fake = fakeSource([39, 40, 41, 42]);
+    const feed = new EventFeed(fake.source, [], () => {}, 40);
+    feed.start();
+    fake.status("subscribed");
+    await settle();
+    expect(fake.fetchAfter).toHaveBeenCalledWith(40, CATCH_UP_PAGE);
+    expect(seqs(feed.snapshot)).toEqual([41, 42]);
+  });
 });

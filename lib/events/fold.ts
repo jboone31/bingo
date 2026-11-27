@@ -54,7 +54,15 @@ function merge(
  * Build the state from a first load, in any order. The oldest event loaded sets the
  * base: anything older is history the page chose not to fetch.
  */
-export function stateFromInitial(initial: readonly LeagueEvent[]): EventState {
+export function stateFromInitial(
+  initial: readonly LeagueEvent[],
+  /** Start after this seq instead (a snapshot that already reflects it). */
+  fromSeq?: number,
+): EventState {
+  if (fromSeq !== undefined) {
+    const events = merge([], initial).filter((e) => e.seq > fromSeq);
+    return withEvents(fromSeq, events);
+  }
   const events = merge([], initial);
   const baseSeq = events.length > 0 ? events[0].seq - 1 : 0;
   return withEvents(baseSeq, events);

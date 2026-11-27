@@ -42,6 +42,8 @@ export interface ScenarioPlan {
   readonly expireTurns: boolean;
   /** Seed players pick at once from their queues (F7). */
   readonly devBots: boolean;
+  /** Settle once after seeding, so bots pick up to the first real player's turn (F8). */
+  readonly settleAfterSeed: boolean;
 }
 
 export interface Scenario {
@@ -70,6 +72,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   league_with_players: {
@@ -92,6 +95,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   league_full: {
@@ -113,6 +117,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   league_with_pool: {
@@ -135,6 +140,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   pool_ready: {
@@ -157,6 +163,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   queue_started: {
@@ -179,6 +186,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   league_with_activity: {
@@ -201,6 +209,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   ready_three_groups: {
@@ -223,6 +232,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   pool_short: {
@@ -245,6 +255,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   draft_started: {
@@ -267,6 +278,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   draft_mid: {
@@ -289,6 +301,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 2,
       expireTurns: false,
       devBots: true,
+      settleAfterSeed: false,
     },
   },
   draft_expired: {
@@ -311,6 +324,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: true,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
   draft_last_round: {
@@ -333,6 +347,30 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 24,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
+    },
+  },
+  draft_your_turn: {
+    label: "Draft: your turn",
+    description:
+      "Drafting. 15 players in 3 groups with queues, bots on and settled, so you are on the clock now. Groups with no real player finish on their own.",
+    plan: {
+      leagueName: "[Seed] Draft your turn",
+      viewerRole: "admin",
+      fakeMembers: 14,
+      fakeAdmin: false,
+      draftAtOffsetDays: 0,
+      poolSubmissions: 125,
+      viewerQueueSize: 8,
+      fakeQueueSize: 10,
+      eventCount: 0,
+      groupCount: 3,
+      pickSeconds: 60,
+      startDraft: true,
+      advanceRounds: 0,
+      expireTurns: false,
+      devBots: true,
+      settleAfterSeed: true,
     },
   },
   member_view: {
@@ -355,6 +393,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: false,
+      settleAfterSeed: false,
     },
   },
 };

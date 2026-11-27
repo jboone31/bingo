@@ -54,7 +54,9 @@ All API routes use the Node.js runtime and are built on `lib/api`. Pages sit und
   which reads `?cat=&q=&sort=&page=` (`cat` is `c:<name>` or `none`).
 - **Queue**: `app/api/leagues/[leagueId]/queue/` (add, reorder) and
   `.../queue/[submissionId]` (remove). Page: `leagues/[leagueId]/queue`.
-- **Draft**: `app/api/leagues/[leagueId]/draft/pick` and `.../draft/settle` (nudge).
+- **Draft**: `app/api/leagues/[leagueId]/draft/pick`, `.../draft/settle` (nudge) and
+  `.../draft/state` (the room's snapshot). Page: `leagues/[leagueId]/draft`, the draft
+  room (dark), with a Draft tab in the league nav once the draft starts.
   Dev: `app/api/dev/draft` (expire turns, bots).
 - **Dev**: `app/api/dev/` (`seed`, `reset` with scope `mine`, `league` or `all`,
   `act-as`, `sign-in`) and the `dev` page, which lists your seed leagues with a Delete
@@ -111,6 +113,10 @@ property-tested in isolation. Current modules:
   (subscribe, then catch up, coalesced). Server: `append.ts` (`appendLeagueEvent`) and
   `read.ts` (recent events through RLS).
 - `time/`: `clockOffset.ts`, the round-trip-midpoint server clock estimate (pure).
+- `draftRoom/`: the draft room's state. Pure: `types.ts`, `reduce.ts` (`applyEvents`),
+  `select.ts` (turn, available pool, where taken, grid), `filter.ts` (the pool rules in
+  the browser), `alert.ts` (title, urgency). Server: `snapshot.ts`
+  (`readRoomSnapshot`).
 - `draft/`: draft settings and the start. Pure: `settings.ts` (ranges, parsing,
   `formatSeconds`), `gate.ts` (`requiredPool`, `groupSizes`, `startGate`), `split.ts`
   (balanced random groups), `rules.ts`. Server: `queries.ts`, `start.ts`
@@ -134,6 +140,8 @@ Shared React components.
 - `draft/`: the settings page's `DraftSetupPanel` (fields, live gate, Start with its
   confirmation), the overview's `GateSummary`, `DraftGroups`, `DraftStatus` and
   `Countdown` (server-time countdown that nudges settle).
+- `draftRoom/`: the draft room (`DraftRoom`, `DraftBanner`, `RoomPool`, `RoomQueue`,
+  `RoomPicks`, `GroupGrid`, `DraftConfirm`, `useRoom`, `sound.ts`).
 - `realtime/`: the Supabase event source, `useLeagueEvents`, and
   `ServerClockProvider` (`useServerNow`), mounted in the signed-in layout.
 - `leagues/`: league screens' components (cards, forms, member list, invite panel,

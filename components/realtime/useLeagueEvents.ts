@@ -17,10 +17,13 @@ export const RECHECK_MS = 60_000;
 export function useLeagueEvents(
   leagueId: string,
   initial: readonly LeagueEvent[],
+  /** Catch up from after this seq (the room's snapshot), not from the first event. */
+  fromSeq?: number,
 ): FeedSnapshot {
   const seed = useRef(initial);
+  const from = useRef(fromSeq);
   const [snapshot, setSnapshot] = useState<FeedSnapshot>(() => ({
-    events: stateFromInitial(initial).events,
+    events: stateFromInitial(initial, fromSeq).events,
     connection: "connecting",
   }));
 
@@ -29,6 +32,7 @@ export function useLeagueEvents(
       supabaseEventSource(createClient(), leagueId),
       seed.current,
       setSnapshot,
+      from.current,
     );
     feed.start();
 

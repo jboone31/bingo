@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { displayCategory, displaySubmitter } from "@/lib/pool/fields";
 import type { SubmissionRow } from "@/lib/pool/read";
@@ -14,12 +15,18 @@ export function SubmissionList({
   items,
   canEdit,
   queuedIds,
+  renderActions,
+  renderNote,
 }: {
   leagueId: string;
   items: readonly SubmissionRow[];
   canEdit: boolean;
   /** When given, each row gets a queue button reflecting whether it is queued. */
   queuedIds?: ReadonlySet<string>;
+  /** Replaces the row's buttons (the draft room's queue and Draft buttons). */
+  renderActions?: (item: SubmissionRow) => ReactNode;
+  /** A line under the row's details (the draft room's "taken by"). */
+  renderNote?: (item: SubmissionRow) => ReactNode;
 }) {
   return (
     <ul className={styles.list}>
@@ -33,9 +40,11 @@ export function SubmissionList({
                 {displayCategory(item.category)}
               </Badge>
             </p>
+            {renderNote ? renderNote(item) : null}
           </div>
           <div className={styles.controls}>
-            {queuedIds ? (
+            {renderActions ? renderActions(item) : null}
+            {!renderActions && queuedIds ? (
               <QueueToggle
                 leagueId={leagueId}
                 submissionId={item.id}

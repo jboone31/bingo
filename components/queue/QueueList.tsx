@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
@@ -39,11 +39,20 @@ export function QueueList({
   items,
   editable,
   poolHref,
+  rowAction,
+  onOrderChange,
 }: {
   leagueId: string;
   items: readonly SubmissionRow[];
   editable: boolean;
   poolHref: string;
+  /** An extra button per row (the draft room's Draft). */
+  rowAction?: (item: SubmissionRow) => ReactNode;
+  /**
+   * Told about every reorder and removal, instead of reloading the page after a
+   * removal (the draft room keeps its own copy of the queue).
+   */
+  onOrderChange?: (order: string[]) => void;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -95,6 +104,7 @@ export function QueueList({
   function apply(next: string[]) {
     setOrder(next);
     saver.request(next);
+    onOrderChange?.(next);
   }
 
   function onDragEnd(event: DragEndEvent) {
@@ -143,7 +153,8 @@ export function QueueList({
       const next = order.filter((existing) => existing !== id);
       saver.reset(next);
       setOrder(next);
-      router.refresh();
+      if (onOrderChange) onOrderChange(next);
+      else router.refresh();
     } catch {
       toast.show(reasonMessage(undefined), "danger");
     }
@@ -192,6 +203,7 @@ export function QueueList({
                 editable={editable}
                 onMove={onMove}
                 onRemove={onRemove}
+                action={rowAction ? rowAction(item) : null}
               />
             ))}
           </ol>

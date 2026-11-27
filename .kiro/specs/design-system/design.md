@@ -232,6 +232,8 @@ Wide (dark, immersive)
 
 Phone: on-the-clock panel on top, tabs Available | Picks | Feed, queue as a
 bottom sheet opened from a pinned [Queue (7)] button.
+(Changed in F8: phones use a sticky banner with tabs Pool | Queue | Picks, no bottom
+sheet. See `.kiro/specs/draft-room/`.)
 ```
 
 ### Big screen

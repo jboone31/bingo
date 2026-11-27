@@ -85,6 +85,8 @@
 
   --motion-fast: 120ms;
   --motion-base: 220ms;
+  /* The draft room's your-turn pulse. Turned off under reduced motion. */
+  --motion-pulse: 1200ms;
 
   --touch-target: 2.75rem;
 }

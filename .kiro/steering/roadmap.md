@@ -39,20 +39,20 @@ written and features ship.
 | F5  | Realtime and event log          | F2             | Done        |
 | F6  | Draft setup and start           | F3, F4         | Done        |
 | F7  | Draft engine and timers         | F5, F6         | Done        |
-| F8  | Draft room UI                   | F7             | Spec written |
+| F8  | Draft room UI                   | F7             | Done        |
 | F9  | Live feed and big screen        | F7             | Not started |
 | F10 | Board generation                | F7             | Not started |
 | F11 | Board view and export           | F10            | Not started |
 
 ## Status And Handoff
 
-Built and committed: **F0 to F7**. Nothing is half done. The working tree is clean.
+Built and committed: **F0 to F8**. Nothing is half done. The working tree is clean.
 
-**Next: F8 (Draft room UI).** Its spec does not exist yet. Settle its open questions
-with the user first (see the F8 section, including the notes from F7).
+**Next: F9 (Live feed and big screen).** Its spec does not exist yet. Settle its open
+questions with the user first (see the F9 section, including the notes from F8).
 
-Unconfirmed manual checks: F6 (`draft-setup` 6.3 to 6.6) and F7 (`draft-engine` 6.3 to
-6.7).
+Unconfirmed manual checks: F6 (`draft-setup` 6.3 to 6.6), F7 (`draft-engine` 6.3 to
+6.7) and F8 (`draft-room` 7.3 to 7.8).
 
 F5 manual checks (`realtime-events` 6.3 to 6.6: Activity list, two-tab live updates,
 offline catch-up, 360px) have not been confirmed by the user.
@@ -318,7 +318,14 @@ From earlier features:
 - Turn indicator and countdown. The round-to-square mapping is not shown.
 - A live banner with the latest event.
 
-Open: whether the banner is group-wide or league-wide.
+Answered in F8: the banner is group-wide, with a ticker for the other groups.
+
+Decided: one room per player at `/leagues/[id]/draft`; a banner for your group (clock,
+who is on it, latest pick) with a ticker for other groups; your turn pulses (not
+under reduced motion), counts down in the tab title, vibrates and can play a tone; Draft
+on every pool and queue row after a confirmation; tabs on phones; a consistent
+snapshot route plus events applied in the browser; the pool filtered in the browser.
+See `.kiro/specs/draft-room/`.
 
 From earlier features:
 - F7 built the engine. Pick with `POST .../draft/pick { submissionId, pickNumber }`
@@ -344,6 +351,13 @@ From earlier features:
 - A fuller feed of recent events across groups.
 - A full-screen mode built for a shared display.
 
+
+From earlier features:
+- Reuse from F8: `readRoomSnapshot` and `GET .../draft/state` (every group's picks at
+  one `lastSeq`), `useRoom` (snapshot plus live events), `applyEvents`, `describePick`,
+  `GroupGrid`, and the event text in `lib/events/describe.ts`.
+- The big screen route is `/leagues/[leagueId]/screen` (URL scheme), forced dark.
+- `useLeagueEvents` takes a `fromSeq`, so a screen can start from a snapshot.
 ## F10: Board generation
 
 - Runs in the same transaction as the final pick of the last group. It also moves

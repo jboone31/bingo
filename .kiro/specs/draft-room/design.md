@@ -38,7 +38,11 @@ Framework-free, with tests beside it.
   - a literal case-insensitive substring search on text;
   - sorts by text, submitter or category that are stable, with ties in added order.
 
-  It is shared logic, so the pool page and the room cannot disagree.
+  Filtering matches the pool page exactly. Sorting compares lowercase text by code
+  unit (not `Intl.Collator`, whose order can differ between Node and browsers and
+  break hydration), so punctuation and accents can sort slightly differently from the
+  pool page's Postgres collation. A property test checks `filterPool` against a plain
+  reference of these rules.
 - `alert.ts`: `titleFor(turn, msLeft, base)` and `URGENT_MS = 10_000`.
 
 ## Server

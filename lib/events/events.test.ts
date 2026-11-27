@@ -73,6 +73,23 @@ describe("foldEvents", () => {
     });
   });
 
+  it("starts after a given seq, so catch-up reads only what follows", () => {
+    const state = stateFromInitial([], 40);
+    expect(state).toMatchObject({ baseSeq: 40, lastSeq: 40, hasGap: false });
+    expect(catchUpPlan(state, true)).toEqual({ afterSeq: 40 });
+    expect(foldEvents(state, [ev(41)])).toMatchObject({
+      lastSeq: 41,
+      hasGap: false,
+    });
+    expect(foldEvents(state, [ev(43)])).toMatchObject({
+      lastSeq: 40,
+      hasGap: true,
+    });
+    expect(
+      stateFromInitial([ev(39), ev(41)], 40).events.map((e) => e.seq),
+    ).toEqual([41]);
+  });
+
   it("ignores events at or below the base", () => {
     const state = stateFromInitial([ev(10), ev(11)]);
     expect(seqs(foldEvents(state, [ev(3)]).events)).toEqual([10, 11]);

@@ -44,8 +44,9 @@ export class EventFeed {
     private readonly source: EventSource,
     initial: readonly LeagueEvent[],
     private readonly onChange: (snapshot: FeedSnapshot) => void,
+    fromSeq?: number,
   ) {
-    this.state = stateFromInitial(initial);
+    this.state = stateFromInitial(initial, fromSeq);
   }
 
   get snapshot(): FeedSnapshot {

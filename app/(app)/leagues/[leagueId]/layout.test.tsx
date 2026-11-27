@@ -58,4 +58,17 @@ describe("league layout navigation", () => {
     m.getLeague.mockResolvedValue(null);
     await expect(show()).rejects.toThrow("NEXT_NOT_FOUND");
   });
+
+  it("adds the Draft tab once the draft has started", async () => {
+    m.getLeague.mockResolvedValue({
+      id: "L1",
+      name: "Office",
+      status: "drafting",
+    });
+    m.listMembers.mockResolvedValue([
+      { userId: "u1", role: "member", displayName: "Me" },
+    ]);
+    await show();
+    expect(labels()).toEqual(["Overview", "Draft", "Pool", "Queue"]);
+  });
 });

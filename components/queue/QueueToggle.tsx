@@ -14,10 +14,13 @@ export function QueueToggle({
   leagueId,
   submissionId,
   queued,
+  onChanged,
 }: {
   leagueId: string;
   submissionId: string;
   queued: boolean;
+  /** Called after the server accepts, instead of reloading the page (the draft room). */
+  onChanged?: (queued: boolean) => void;
 }) {
   const router = useRouter();
   const toast = useToast();
@@ -54,7 +57,8 @@ export function QueueToggle({
         toast.show(reasonMessage(data.reason), "danger");
         return;
       }
-      router.refresh();
+      if (onChanged) onChanged(next);
+      else router.refresh();
     } catch {
       setShown({ base: queued, value: !next });
       toast.show(reasonMessage(undefined), "danger");

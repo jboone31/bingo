@@ -17,7 +17,10 @@ say so in the spec and update this file.
 - Data that must stay private (a player's queue is visible only to them) gets a
   select policy that matches its owner, not the whole league.
 - If a read needs shaping that a policy cannot give (for example hiding a column),
-  use a server route or a view, and record the reason in the spec.
+  use a server route or a view, and record the reason in the spec. Example: the draft
+  room's snapshot (`GET .../draft/state`, `lib/draftRoom/snapshot.ts`) is one
+  repeatable-read transaction so it matches `lastSeq`; it checks membership itself and
+  returns only the caller's queue.
 
 ## RLS Policies
 
@@ -122,6 +125,10 @@ say so in the spec and update this file.
   differently and hydration fails. Use `LocalTime` (UTC placeholder, then the viewer's
   zone) or `formatUtcStable`.
 - A library that numbers DOM ids from a module counter needs a stable `id` (`useId()`).
+- Do not sort or compare text with `Intl.Collator` or `localeCompare` in anything that
+  renders on the server; use a plain code-unit comparison (`lib/draftRoom/filter.ts`).
+- Countdowns use `useCountdown` (`components/draft/`): it keys the time left to its
+  deadline and keeps the pending nudge in a ref. Both fixed real bugs.
 - Touch drag uses a press-and-hold `TouchSensor`. Never `PointerSensor`, and never
   `touch-action: none` on a handle (`components/queue/sensors.ts`, with a guarding test).
 - Respond to a click at once and confirm with the server (optimistic), rolling back

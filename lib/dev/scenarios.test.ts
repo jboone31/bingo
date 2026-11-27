@@ -15,12 +15,13 @@ import {
 const names = Object.keys(SCENARIOS);
 
 describe("scenarios", () => {
-  it("has the F2 to F7 scenarios", () => {
+  it("has the F2 to F8 scenarios", () => {
     expect([...names].sort()).toEqual([
       "draft_expired",
       "draft_last_round",
       "draft_mid",
       "draft_started",
+      "draft_your_turn",
       "league_empty",
       "league_full",
       "league_with_activity",
@@ -304,5 +305,21 @@ describe("draft engine scenarios (F7)", () => {
       expireTurns: false,
       devBots: false,
     });
+  });
+});
+
+describe("draft room scenario (F8)", () => {
+  it("draft_your_turn starts with bots on and settles after seeding; nothing else settles", () => {
+    expect(planFor("draft_your_turn")).toMatchObject({
+      startDraft: true,
+      devBots: true,
+      settleAfterSeed: true,
+      viewerRole: "admin",
+    });
+    for (const name of names) {
+      if (name !== "draft_your_turn") {
+        expect(planFor(name)!.settleAfterSeed).toBe(false);
+      }
+    }
   });
 });

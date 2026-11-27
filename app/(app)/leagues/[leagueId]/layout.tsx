@@ -29,6 +29,9 @@ export default async function LeagueLayout({
   );
   const items = [
     { href: `/leagues/${leagueId}`, label: "Overview" },
+    ...(league.status === "drafting" || league.status === "in_progress"
+      ? [{ href: `/leagues/${leagueId}/draft`, label: "Draft" }]
+      : []),
     { href: `/leagues/${leagueId}/pool`, label: "Pool" },
     { href: `/leagues/${leagueId}/queue`, label: "Queue" },
     ...(isAdmin

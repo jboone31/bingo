@@ -37,6 +37,30 @@ describe("formatRemaining", () => {
 });
 
 describe("Countdown", () => {
+  it("does not nudge at once when a passed deadline is replaced by a later one", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-01T19:00:10.000Z"));
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const fetchMock = reply();
+    vi.stubGlobal("fetch", fetchMock);
+    const { rerender } = render(
+      <Countdown leagueId="L1" deadline="2026-03-01T19:00:00.000Z" />,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    rerender(<Countdown leagueId="L1" deadline="2026-03-01T19:01:00.000Z" />);
+    for (let i = 0; i < 4; i += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(250);
+      });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("timer")).toHaveTextContent("0:49");
+    vi.mocked(Math.random).mockRestore();
+  });
+
   it("still nudges when the random pause is longer than a tick", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-01T19:00:00.000Z"));

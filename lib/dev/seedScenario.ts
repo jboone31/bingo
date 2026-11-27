@@ -9,7 +9,7 @@ import {
   seedQueueOrder,
   totalMembers,
 } from "./scenarios";
-import { devAdvance } from "@/lib/draft/engine.server";
+import { devAdvance, settleLeague } from "@/lib/draft/engine.server";
 import { startDraft } from "@/lib/draft/start";
 import { demoSquares } from "./demoSquares";
 import { insertSeedEvents } from "./seedEvents";
@@ -114,6 +114,7 @@ export async function seedScenario(
           [id],
         );
       }
+      if (plan.settleAfterSeed) await settleLeague(tx, id);
     }
     return id;
   });
