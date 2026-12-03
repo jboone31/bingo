@@ -321,8 +321,9 @@ From earlier features:
 Answered in F8: the banner is group-wide, with a ticker for the other groups.
 
 Decided: one room per player at `/leagues/[id]/draft`; a banner for your group (clock,
-who is on it, latest pick) with a ticker for other groups; your turn pulses (not
-under reduced motion), counts down in the tab title, vibrates and can play a tone; Draft
+who is on it, latest pick) with a ticker for other groups, not pinned; on your turn a
+bar pinned to the top of the window flashes (solid under reduced motion), the title
+counts down, the phone vibrates and a tone can play; Draft
 on every pool and queue row after a confirmation; tabs on phones; a consistent
 snapshot route plus events applied in the browser; the pool filtered in the browser.
 See `.kiro/specs/draft-room/`.

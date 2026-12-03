@@ -36,15 +36,16 @@
         `roadmap.md`.
   - [x] 7.2 `npm run typecheck`, `lint`, `format:check`, `test`, `build`, and
         `npm run test:integration -- draftRoom draftEngine leagueEvents`.
-  - [ ] 7.3 Manual (user): `draft_your_turn` on a laptop: the banner pulses, the title
-        changes, and you draft from the queue after confirming. _R2, R5_
-  - [ ] 7.4 Manual (user): on the phone: the sticky banner, tabs, vibration (Android),
+  - [ ] 7.3 Manual (user): `draft_your_turn` on a laptop: the top bar flashes (and
+        takes you back to the banner), the banner turns accent, the title changes, and you draft from the queue after confirming. _R2, R5_
+  - [ ] 7.4 Manual (user): on the phone: the banner, the tabs, the flashing bar while
+        scrolled down, vibration (Android),
         a pick from the pool. _R1.4, R2.4_
   - [ ] 7.5 Manual (user): two tabs as two players in one group; picks appear in both
         without a reload, and a square drafted by one leaves the other's pool and
         queue. _R3.3, R4.2, R7_
-  - [ ] 7.6 Manual (user): reduced motion on: no pulsing, the your-turn state is still
-        obvious. _R2.4_
+  - [ ] 7.6 Manual (user): reduced motion on: the bar does not flash, and your turn
+        is still obvious. _R2.4_
   - [ ] 7.7 Manual (user): let your timer run out with the confirm dialog open. _R5.6_
   - [ ] 7.8 Manual (user): 360px and desktop width; finish a draft (bots on) and see
         the complete state. _R1_

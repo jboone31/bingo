@@ -92,8 +92,11 @@ tokens and `components/ui`.
   - It shows the group, round and pick, who is on the clock, a large countdown from
     `useCountdown`, the latest event in the group, and the ticker.
   - The turn states map to classes `waiting`, `next`, `yours` and `urgent`. The
-    `yours` class pulses through a keyframe that is disabled under
-    `prefers-reduced-motion: reduce` (the solid accent style stays).
+    banner scrolls with the page and keeps its size; on `yours` it turns accent.
+  - On your turn it also renders `turnBar`: a `position: fixed` button across the
+    top of the window ("Your pick · m:ss") that flashes through a keyframe (disabled
+    under `prefers-reduced-motion: reduce`) and scrolls to and focuses the banner.
+    It is the only pinned element.
   - When the state enters `yours`, which happens once per pick number, it sets
     `document.title`, calls `navigator.vibrate?.(200)`, and plays a tone if sound is
     on.

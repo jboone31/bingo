@@ -5,15 +5,10 @@
   color: var(--color-text);
 }
 
-.sticky {
-  position: sticky;
-  top: 0;
-  z-index: 2;
+.top {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding-bottom: var(--space-2);
-  background: var(--color-bg);
 }
 
 /* Banner ------------------------------------------------------------------ */
@@ -21,8 +16,8 @@
 .banner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -57,7 +52,7 @@
 .headline {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -65,7 +60,7 @@
 .clock {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -110,14 +105,12 @@
   border-color: var(--color-info);
 }
 
-/* Your turn: bigger, accent, pulsing. */
+/* Your turn: the banner turns accent (same size); the bar below flashes. */
 .yours {
-  padding: var(--space-5);
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
   box-shadow: var(--glow-accent);
-  animation: pulse var(--motion-pulse) ease-in-out infinite;
 }
 
 .yours .where,
@@ -125,14 +118,6 @@
 .yours .sound,
 .yours .upNext {
   color: var(--color-on-accent);
-}
-
-.yours .headline {
-  font-size: var(--text-3xl);
-}
-
-.yours .clock {
-  font-size: var(--text-3xl);
 }
 
 .yours .clockUrgent {
@@ -145,20 +130,47 @@
   background: var(--color-danger);
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    box-shadow: var(--glow-accent);
-  }
+/*
+ * The your-turn bar: pinned to the top of the window wherever you have scrolled,
+ * flashing between the accent and its ink. Tapping it scrolls back to the banner.
+ */
+.turnBar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  animation: flash var(--motion-pulse) steps(1, end) infinite;
+}
+
+.turnBarUrgent {
+  background: var(--color-danger);
+}
+
+@keyframes flash {
   50% {
-    box-shadow: var(--shadow-2);
-    filter: brightness(1.15);
+    background: var(--color-on-accent);
+    color: var(--color-accent);
   }
 }
 
 /* Reduced motion: no pulse; the solid accent style is the cue. */
 @media (prefers-reduced-motion: reduce) {
-  .yours {
+  .turnBar {
     animation: none;
   }
   .banner {

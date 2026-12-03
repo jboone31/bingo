@@ -217,12 +217,52 @@ describe("DraftBanner", () => {
     ).toHaveTextContent("Group 2: Ada picked \u201cSquare 3\u201d");
   });
 
-  it("keeps the pulse out of reduced motion (in the stylesheet)", () => {
+  it("stops the bar flashing under reduced motion, and pins nothing but the bar", () => {
     const css = readFileSync(join(__dirname, "DraftRoom.module.css"), "utf8");
     const reduced = css.slice(
       css.indexOf("@media (prefers-reduced-motion: reduce)"),
     );
-    expect(reduced).toMatch(/\.yours\s*\{\s*animation:\s*none;/);
+    expect(reduced).toMatch(/\.turnBar\s*\{\s*animation:\s*none;/);
+    expect(css).not.toMatch(/position:\s*sticky/);
+    expect(css.match(/position:\s*fixed/g)).toHaveLength(1);
+  });
+
+  it("pins a flashing your-turn bar that takes you back to the banner", async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    show();
+    await act(async () => {});
+    const bar = screen.getByRole("button", {
+      name: /^Your pick, \d+:\d\d\. Go to the draft banner$/,
+    });
+    expect(bar.className).toMatch(/turnBar/);
+    await userEvent.click(bar);
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(document.activeElement).toBe(banner());
+  });
+
+  it("shows no bar when it is not your turn", () => {
+    render(
+      <ToastProvider>
+        <DraftRoom leagueId="L1" viewerId="sam" initial={snapshot()} />
+      </ToastProvider>,
+    );
+    expect(
+      screen.queryByRole("button", { name: /Go to the draft banner/ }),
+    ).toBeNull();
+  });
+
+  it("turns the bar urgent in the last 10 seconds", async () => {
+    const soon = new Date(Date.now() + 5000).toISOString();
+    const state = snapshot();
+    show({
+      ...state,
+      groups: [{ ...state.groups[0], deadline: soon }, state.groups[1]],
+    });
+    await act(async () => {});
+    expect(
+      screen.getByRole("button", { name: /Go to the draft banner/ }).className,
+    ).toMatch(/turnBarUrgent/);
   });
 
   it("starts the feed at the snapshot's event number", () => {

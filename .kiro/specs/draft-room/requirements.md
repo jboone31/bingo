@@ -12,21 +12,26 @@ Depends on F7 (and reuses F4's queue and F5's realtime). Rules referenced:
   event in your group. A one-line ticker under it shows the latest pick in each other
   group. This settles the open question of whether the banner is group-wide or
   league-wide.
-- **Your turn is obvious.**
-  - The banner grows, turns to the accent color and pulses.
+- **Your turn is obvious.** (Changed after F8 was built: the banner is no longer
+  pinned and does not grow; a flashing bar at the top of the window does the
+  alerting.)
+  - The banner turns to the accent color.
+  - A bar pinned to the top of the window flashes "Your pick · 0:42" wherever you
+    have scrolled; tapping it scrolls back to the banner.
   - The tab title becomes "Your pick, 0:42", and the timer turns urgent in the last
     10 seconds.
   - Phones that support it vibrate once.
   - An optional "Sound on my turn" toggle (off by default, remembered on the device)
     plays a short tone.
   - When you are next, a quieter "You're up next" state shows.
-  - With reduced motion, nothing pulses or flashes; the banner stays solid and bold.
+  - With reduced motion, the bar does not flash; it stays solid.
   - Alerts while the tab is closed (push notifications) are out of scope: they need a
     secure context, and the LAN address is plain `http`.
 - **Picking**: every square in the pool and the queue has a Draft button, enabled only
   on your turn. It opens a confirmation, then picks. If the turn ends while the dialog
   is open, the dialog closes and says what happened.
-- **Phone layout**: the banner is sticky at the top, with tabs Pool, Queue and Picks.
+- **Phone layout**: the banner sits at the top of the room (it scrolls with the
+  page), with tabs Pool, Queue and Picks under it.
   Wide screens show columns. This replaces the wireframe's queue bottom sheet:
   tabs are simpler and easier to tap.
 - **Live without reloads**: the room loads one consistent snapshot, then applies each
@@ -58,7 +63,8 @@ Depends on F7 (and reuses F4's queue and F5's realtime). Rules referenced:
 3. While drafting, the league navigation shows a Draft tab, and the overview shows a
    prominent link to the room.
 4. Wide screens show the banner, then the pool beside a column with the queue and
-   picks. Phones show the sticky banner and tabs Pool, Queue and Picks. Touch targets
+   picks. Phones show the banner and tabs Pool, Queue and Picks. Nothing is pinned
+   except the your-turn bar. Touch targets
    are at least 44px.
 ### R2. The banner
 1. It shows the viewer's group number, the round, "pick p of t", the player on the
@@ -68,12 +74,14 @@ Depends on F7 (and reuses F4's queue and F5's realtime). Rules referenced:
 3. A ticker line shows each other group's latest pick.
 4. **Your turn**:
    - the banner uses the accent style and says "Your pick";
-   - it pulses (unless reduced motion is set);
+   - a bar pinned to the top of the window shows "Your pick" and the time left,
+     flashing (solid under reduced motion), and tapping it scrolls to and focuses
+     the banner;
    - the tab title is "Your pick, m:ss";
    - the phone vibrates once per turn where supported;
    - the sound plays once per turn if the toggle is on.
-5. **Urgent**: in the last 10 seconds of your turn, the timer switches to the danger
-   style.
+5. **Urgent**: in the last 10 seconds of your turn, the timer and the bar switch to
+   the danger style.
 6. **Up next**: when your turn is the next pick in your group, the banner says
    "You're up next".
 7. When your turn ends, the title goes back to normal.

@@ -23,6 +23,7 @@ import {
 } from "./sound";
 
 const noop = () => {};
+const BANNER_ID = "draft-banner";
 const readTitle = () => document.title;
 const writeTitle = (title: string) => {
   document.title = title;
@@ -44,8 +45,9 @@ const CONNECTION = {
 
 /**
  * The room's banner: your group's clock, who is on it, the latest pick, and a ticker
- * for the other groups. On your turn it grows, turns to the accent style and pulses
- * (not under reduced motion), the tab title counts down, and the phone vibrates and
+ * for the other groups. It scrolls with the page. On your turn it turns to the accent
+ * style, a bar pinned to the top of the window flashes "Your pick" with the time left
+ * (solid under reduced motion), the tab title counts down, and the phone vibrates and
  * the optional tone plays once per turn.
  */
 export function DraftBanner({
@@ -106,75 +108,97 @@ export function DraftBanner({
   else if (turn === "finished") headline = "Your group has finished";
   else if (turn === "yours") headline = "Your pick";
 
+  const toBanner = () => {
+    const el = document.getElementById(BANNER_ID);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  };
+
   return (
-    <section
-      className={cx(
-        styles.banner,
-        turn === "yours" && styles.yours,
-        turn === "next" && styles.next,
-        urgent && styles.urgent,
-      )}
-      aria-label="Draft status"
-      data-turn={turn}
-    >
-      <div className={styles.bannerTop}>
-        <p className={styles.where}>
-          {group
-            ? `Group ${group.number} · Round ${Math.min(25, Math.ceil(group.nextPick / size))} · Pick ${Math.min(group.nextPick, group.totalPicks)} of ${group.totalPicks}`
-            : "Draft"}
-        </p>
-        <Badge tone={status.tone}>{status.label}</Badge>
-      </div>
-      <div className={styles.bannerMain}>
-        <p className={styles.headline} role="status" aria-live="polite">
-          {headline}
-        </p>
-        {running ? (
-          <p
-            className={cx(styles.clock, urgent && styles.clockUrgent)}
-            role="timer"
-            aria-live="off"
-          >
-            {msLeft === null ? "-:--" : formatClock(msLeft)}
+    <>
+      {turn === "yours" ? (
+        <button
+          type="button"
+          className={cx(styles.turnBar, urgent && styles.turnBarUrgent)}
+          onClick={toBanner}
+          aria-label={`Your pick, ${msLeft === null ? "" : formatClock(msLeft)}. Go to the draft banner`}
+        >
+          <span>Your pick</span>
+          <span aria-hidden="true">·</span>
+          <span>{msLeft === null ? "-:--" : formatClock(msLeft)}</span>
+        </button>
+      ) : null}
+      <section
+        id={BANNER_ID}
+        tabIndex={-1}
+        className={cx(
+          styles.banner,
+          turn === "yours" && styles.yours,
+          turn === "next" && styles.next,
+          urgent && styles.urgent,
+        )}
+        aria-label="Draft status"
+        data-turn={turn}
+      >
+        <div className={styles.bannerTop}>
+          <p className={styles.where}>
+            {group
+              ? `Group ${group.number} · Round ${Math.min(25, Math.ceil(group.nextPick / size))} · Pick ${Math.min(group.nextPick, group.totalPicks)} of ${group.totalPicks}`
+              : "Draft"}
+          </p>
+          <Badge tone={status.tone}>{status.label}</Badge>
+        </div>
+        <div className={styles.bannerMain}>
+          <p className={styles.headline} role="status" aria-live="polite">
+            {headline}
+          </p>
+          {running ? (
+            <p
+              className={cx(styles.clock, urgent && styles.clockUrgent)}
+              role="timer"
+              aria-live="off"
+            >
+              {msLeft === null ? "-:--" : formatClock(msLeft)}
+            </p>
+          ) : null}
+        </div>
+        {turn === "next" ? (
+          <p className={styles.upNext}>You&apos;re up next</p>
+        ) : null}
+        {group && latest ? (
+          <p className={styles.latest}>
+            Last: {describePick(state, group, latest)}
           </p>
         ) : null}
-      </div>
-      {turn === "next" ? (
-        <p className={styles.upNext}>You&apos;re up next</p>
-      ) : null}
-      {group && latest ? (
-        <p className={styles.latest}>
-          Last: {describePick(state, group, latest)}
-        </p>
-      ) : null}
-      {others.length > 0 ? (
-        <ul className={styles.ticker} aria-label="Other groups">
-          {others.map((g) => {
-            const pick = latestInGroup(state, g.number);
-            return (
-              <li key={g.number}>
-                Group {g.number}:{" "}
-                {g.finished
-                  ? "finished"
-                  : pick
-                    ? describePick(state, g, pick)
-                    : "no picks yet"}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      <label className={styles.sound}>
-        <input
-          type="checkbox"
-          checked={sound}
-          onChange={(e) => {
-            if (e.target.checked) unlockAudio();
-            saveSoundChoice(e.target.checked);
-          }}
-        />
-        Sound on my turn
-      </label>
-    </section>
+        {others.length > 0 ? (
+          <ul className={styles.ticker} aria-label="Other groups">
+            {others.map((g) => {
+              const pick = latestInGroup(state, g.number);
+              return (
+                <li key={g.number}>
+                  Group {g.number}:{" "}
+                  {g.finished
+                    ? "finished"
+                    : pick
+                      ? describePick(state, g, pick)
+                      : "no picks yet"}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        <label className={styles.sound}>
+          <input
+            type="checkbox"
+            checked={sound}
+            onChange={(e) => {
+              if (e.target.checked) unlockAudio();
+              saveSoundChoice(e.target.checked);
+            }}
+          />
+          Sound on my turn
+        </label>
+      </section>
+    </>
   );
 }

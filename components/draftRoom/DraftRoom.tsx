@@ -19,7 +19,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 /**
  * The draft room: the banner, then the pool beside the queue and picks. On phones the
- * three are tabs under a sticky banner. Everything updates from live events.
+ * three are tabs under the banner. Everything updates from live events.
  */
 export function DraftRoom({
   leagueId,
@@ -51,7 +51,7 @@ export function DraftRoom({
 
   return (
     <div className={styles.room}>
-      <div className={styles.sticky}>
+      <div className={styles.top}>
         <DraftBanner
           leagueId={leagueId}
           state={state}
