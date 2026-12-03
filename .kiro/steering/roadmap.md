@@ -40,7 +40,7 @@ written and features ship.
 | F6  | Draft setup and start           | F3, F4         | Done        |
 | F7  | Draft engine and timers         | F5, F6         | Done        |
 | F8  | Draft room UI                   | F7             | Done        |
-| F9  | Live feed and big screen        | F7             | Not started |
+| F9  | Live feed and big screen        | F7             | Spec written |
 | F10 | Board generation                | F7             | Not started |
 | F11 | Board view and export           | F10            | Not started |
 
