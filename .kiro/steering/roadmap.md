@@ -381,7 +381,7 @@ From earlier features:
   then, so nobody can draft around it.
 - Boards are stored so they do not change after generation.
 
-\1 and stays hidden until boards are generated.
+Decided: the mapping is per league and stays hidden until boards are generated.
 
 
 From earlier features:
