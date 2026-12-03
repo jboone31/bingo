@@ -41,7 +41,7 @@ written and features ship.
 | F7  | Draft engine and timers         | F5, F6         | Done        |
 | F8  | Draft room UI                   | F7             | Done        |
 | F9  | Live feed and big screen        | F7             | Done        |
-| F10 | Board generation                | F7             | Not started |
+| F10 | Board generation                | F7             | Spec written |
 | F11 | Board view and export           | F10            | Not started |
 
 ## Status And Handoff
