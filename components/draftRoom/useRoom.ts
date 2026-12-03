@@ -2,12 +2,15 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLeagueEvents } from "@/components/realtime/useLeagueEvents";
 import type { Connection } from "@/lib/events/feed";
+import type { LeagueEvent } from "@/lib/events/types";
 import { applyEvents } from "@/lib/draftRoom/reduce";
 import type { RoomSnapshot } from "@/lib/draftRoom/types";
 
 export interface Room {
   readonly state: RoomSnapshot;
   readonly connection: Connection;
+  /** League events received since the snapshot, ascending (the feed shows them). */
+  readonly events: readonly LeagueEvent[];
   /** Read a fresh snapshot (after a refused pick); newer events still apply on top. */
   readonly resync: () => Promise<void>;
   /** Replace the viewer's queue order (after a local reorder, add or remove). */
@@ -42,5 +45,5 @@ export function useRoom(leagueId: string, initial: RoomSnapshot): Room {
     setBase((current) => ({ ...current, queue: [...order] }));
   }, []);
 
-  return { state, connection, resync, setQueue };
+  return { state, connection, events, resync, setQueue };
 }

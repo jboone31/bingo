@@ -2,6 +2,8 @@
 import { useCallback, useState } from "react";
 import { turnState } from "@/lib/draftRoom/select";
 import type { RoomSnapshot, RoomSquare } from "@/lib/draftRoom/types";
+import { DraftFeed } from "@/components/screen/DraftFeed";
+import { ButtonLink } from "@/components/ui/Button";
 import { DraftBanner } from "./DraftBanner";
 import { DraftConfirm } from "./DraftConfirm";
 import styles from "./DraftRoom.module.css";
@@ -10,11 +12,12 @@ import { RoomPool } from "./RoomPool";
 import { RoomQueue } from "./RoomQueue";
 import { useRoom } from "./useRoom";
 
-type Tab = "pool" | "queue" | "picks";
+type Tab = "pool" | "queue" | "picks" | "feed";
 const TABS: { id: Tab; label: string }[] = [
   { id: "pool", label: "Pool" },
   { id: "queue", label: "Queue" },
   { id: "picks", label: "Picks" },
+  { id: "feed", label: "Feed" },
 ];
 
 /**
@@ -30,7 +33,10 @@ export function DraftRoom({
   viewerId: string;
   initial: RoomSnapshot;
 }) {
-  const { state, connection, resync, setQueue } = useRoom(leagueId, initial);
+  const { state, connection, events, resync, setQueue } = useRoom(
+    leagueId,
+    initial,
+  );
   const [tab, setTab] = useState<Tab>("pool");
   const [confirming, setConfirming] = useState<RoomSquare | null>(null);
   const turn = turnState(state, viewerId);
@@ -52,6 +58,16 @@ export function DraftRoom({
   return (
     <div className={styles.room}>
       <div className={styles.top}>
+        <div className={styles.toolbar}>
+          <ButtonLink
+            href={`/leagues/${leagueId}/screen`}
+            variant="secondary"
+            size="sm"
+            newTab
+          >
+            Big screen
+          </ButtonLink>
+        </div>
         <DraftBanner
           leagueId={leagueId}
           state={state}
@@ -120,6 +136,20 @@ export function DraftRoom({
           >
             <h2 className={styles.panelTitle}>Picks</h2>
             <RoomPicks state={state} viewerId={viewerId} />
+          </section>
+          <section
+            id="panel-feed"
+            role="tabpanel"
+            aria-labelledby="tab-feed"
+            className={styles.panel}
+            data-active={tab === "feed"}
+          >
+            <h2 className={styles.panelTitle}>Feed</h2>
+            <DraftFeed
+              leagueId={leagueId}
+              live={events}
+              groups={state.groups.map((g) => g.number)}
+            />
           </section>
         </div>
       </div>

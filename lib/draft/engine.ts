@@ -73,6 +73,11 @@ export interface ModelLeague {
   readonly queues: Readonly<Record<string, readonly string[]>>;
   readonly groups: readonly ModelGroup[];
   readonly bots: ReadonlySet<string>;
+  /**
+   * Dev bot delay. 0: bots pick at once. Above 0: a bot's turn gets this many seconds
+   * instead of the pick timer, and is due when that short deadline passes.
+   */
+  readonly botSeconds?: number;
   readonly completed: boolean;
 }
 
@@ -84,10 +89,15 @@ export function userOnClock(g: ModelGroup): string | null {
   return g.order[onClock(g.nextPick, g.order.length).position - 1];
 }
 
-function isDue(g: ModelGroup, now: number, bots: ReadonlySet<string>): boolean {
+function isDue(
+  g: ModelGroup,
+  now: number,
+  bots: ReadonlySet<string>,
+  botSeconds: number,
+): boolean {
   if (finished(g) || g.deadline === null) return false;
   const user = userOnClock(g)!;
-  return g.deadline <= now || bots.has(user);
+  return g.deadline <= now || (botSeconds === 0 && bots.has(user));
 }
 
 /**
@@ -105,7 +115,10 @@ export function settle(
   for (const [user, q] of Object.entries(league.queues)) queues[user] = [...q];
   let picks = 0;
   for (;;) {
-    const index = groups.findIndex((g) => isDue(g, now, league.bots));
+    const botSeconds = league.botSeconds ?? 0;
+    const index = groups.findIndex((g) =>
+      isDue(g, now, league.bots, botSeconds),
+    );
     if (index === -1) break;
     const g = groups[index];
     const user = userOnClock(g)!;
@@ -117,7 +130,10 @@ export function settle(
       randomInt,
     );
     if (choice === null) throw new Error("pool exhausted");
-    const kind = league.bots.has(user) && g.deadline! > now ? "bot" : "auto";
+    const kind =
+      botSeconds === 0 && league.bots.has(user) && g.deadline! > now
+        ? "bot"
+        : "auto";
     const pick: ModelPick = {
       pickNumber: g.nextPick,
       round: onClock(g.nextPick, g.order.length).round,
@@ -131,6 +147,11 @@ export function settle(
     }
     const nextPick = g.nextPick + 1;
     const done = nextPick > totalPicks(g.order.length);
+    const nextUser = done
+      ? null
+      : g.order[onClock(nextPick, g.order.length).position - 1];
+    const shortTurn =
+      botSeconds > 0 && nextUser !== null && league.bots.has(nextUser);
     groups[index] = {
       ...g,
       picks: [...g.picks, pick],
@@ -141,7 +162,7 @@ export function settle(
             kind,
             at: now,
             deadline: g.deadline!,
-            pickSeconds: league.pickSeconds,
+            pickSeconds: shortTurn ? botSeconds : league.pickSeconds,
           }),
     };
     picks += 1;

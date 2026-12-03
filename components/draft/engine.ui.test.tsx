@@ -215,4 +215,20 @@ describe("DevDraftPanel", () => {
       screen.getByRole("button", { name: "Bots off" }),
     ).toBeInTheDocument();
   });
+
+  it("sets the bot delay", async () => {
+    const fetchMock = reply();
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <ToastProvider>
+        <DevDraftPanel leagueId="L1" bots botSeconds={0} />
+      </ToastProvider>,
+    );
+    await userEvent.selectOptions(screen.getByLabelText("Bot pick delay"), "3");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      leagueId: "L1",
+      action: "bot_delay",
+      seconds: 3,
+    });
+  });
 });

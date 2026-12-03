@@ -33,6 +33,8 @@ export interface LeagueDetail {
   /** Dev tools: the seed scenario tag, or null for a real league. */
   readonly seedScenario: string | null;
   readonly devBots: boolean;
+  /** Dev bot delay in seconds (0, 3 or 10). */
+  readonly devBotSeconds: number;
 }
 
 export interface MemberInfo {
@@ -73,7 +75,7 @@ export const getLeague = cache(
     const { data } = await supabase
       .from("leagues")
       .select(
-        "id, name, status, draft_at, join_code, group_count, pick_seconds, draft_started_at, draft_completed_at, seed_scenario, dev_bots",
+        "id, name, status, draft_at, join_code, group_count, pick_seconds, draft_started_at, draft_completed_at, seed_scenario, dev_bots, dev_bot_seconds",
       )
       .eq("id", id)
       .maybeSingle();
@@ -90,6 +92,7 @@ export const getLeague = cache(
       draftCompletedAt: data.draft_completed_at ?? null,
       seedScenario: data.seed_scenario ?? null,
       devBots: data.dev_bots === true,
+      devBotSeconds: Number(data.dev_bot_seconds ?? 0),
     };
   },
 );

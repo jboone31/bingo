@@ -15,11 +15,12 @@ import {
 const names = Object.keys(SCENARIOS);
 
 describe("scenarios", () => {
-  it("has the F2 to F8 scenarios", () => {
+  it("has the F2 to F9 scenarios", () => {
     expect([...names].sort()).toEqual([
       "draft_expired",
       "draft_last_round",
       "draft_mid",
+      "draft_screen",
       "draft_started",
       "draft_your_turn",
       "league_empty",
@@ -309,7 +310,7 @@ describe("draft engine scenarios (F7)", () => {
 });
 
 describe("draft room scenario (F8)", () => {
-  it("draft_your_turn starts with bots on and settles after seeding; nothing else settles", () => {
+  it("draft_your_turn and draft_screen settle after seeding; nothing else does", () => {
     expect(planFor("draft_your_turn")).toMatchObject({
       startDraft: true,
       devBots: true,
@@ -317,9 +318,26 @@ describe("draft room scenario (F8)", () => {
       viewerRole: "admin",
     });
     for (const name of names) {
-      if (name !== "draft_your_turn") {
+      if (name !== "draft_your_turn" && name !== "draft_screen") {
         expect(planFor(name)!.settleAfterSeed).toBe(false);
       }
+    }
+  });
+});
+
+describe("big screen scenario (F9)", () => {
+  it("draft_screen uses watchable bots; only it has a bot delay, always with bots on", () => {
+    expect(planFor("draft_screen")).toMatchObject({
+      startDraft: true,
+      devBots: true,
+      devBotSeconds: 3,
+      groupCount: 3,
+    });
+    for (const name of names) {
+      const plan = planFor(name)!;
+      expect([0, 3, 10]).toContain(plan.devBotSeconds);
+      if (plan.devBotSeconds > 0) expect(plan.devBots).toBe(true);
+      if (name !== "draft_screen") expect(plan.devBotSeconds).toBe(0);
     }
   });
 });

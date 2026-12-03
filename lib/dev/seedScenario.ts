@@ -114,6 +114,12 @@ export async function seedScenario(
           [id],
         );
       }
+      if (plan.devBotSeconds > 0) {
+        await tx.query(
+          `update public.leagues set dev_bot_seconds = $2 where id = $1`,
+          [id, plan.devBotSeconds],
+        );
+      }
       if (plan.settleAfterSeed) await settleLeague(tx, id);
     }
     return id;

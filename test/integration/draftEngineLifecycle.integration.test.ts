@@ -89,6 +89,54 @@ describe.skipIf(!hasDb)("draft engine lifecycle", { timeout: 180_000 }, () => {
                     where id = ${second}`;
   });
 
+  it("with a bot delay, a seed player's turn is short and real players keep the timer", async () => {
+    const l = await startedLeague({ players: 2 });
+    const [groupId, [first, second]] = [...l.groups.entries()][0];
+    const fake = `seed-player-${900 + Math.floor(Math.random() * 100)}@bingo-seed.test`;
+    await getSql()`
+      update auth.users
+         set email = ${fake},
+             raw_user_meta_data = raw_user_meta_data || '{"seed": true}'::jsonb
+       where id = ${second}`;
+    await tagSeed(l.id);
+    await getSql()`update public.leagues
+                      set dev_bots = true, dev_bot_seconds = 3 where id = ${l.id}`;
+    // The real player picks; the bot (picks 2 and 3) gets 3 s, not 60.
+    await pick(l.id, first, l.submissions[0], 1);
+    const c = await clock(groupId);
+    expect(c.next_pick).toBe(2);
+    expect(
+      new Date(c.deadline).getTime() - new Date(c.turn_started_at).getTime(),
+    ).toBe(3_000);
+    // Not picked before the short deadline.
+    expect(await settle(l.id)).toBe(0);
+    // Once it passes (moved into the past here), the bot picks; pick 3 is the bot's
+    // too (snake) and gets another 3 s; pick 4 is the real player's and gets 60 s.
+    await expire(l.id, 4);
+    await settle(l.id);
+    const after = await clock(groupId);
+    expect(after.next_pick).toBeGreaterThanOrEqual(3);
+    if (after.next_pick === 4) {
+      expect(
+        new Date(after.deadline).getTime() -
+          new Date(after.turn_started_at).getTime(),
+      ).toBe(60_000);
+    }
+    await getSql()`update auth.users set email = ${`${second}@example.test`}
+                    where id = ${second}`;
+  });
+
+  it("refuses a bot delay outside seed leagues or other than 0, 3 or 10", async () => {
+    const l = await startedLeague({ players: 1 });
+    await expect(
+      getSql()`update public.leagues set dev_bot_seconds = 3 where id = ${l.id}`,
+    ).rejects.toThrow(/leagues_dev_bot_seconds_seed_only/);
+    await tagSeed(l.id);
+    await expect(
+      getSql()`update public.leagues set dev_bot_seconds = 5 where id = ${l.id}`,
+    ).rejects.toThrow(/leagues_dev_bot_seconds_values/);
+  });
+
   it("refuses bots outside seed leagues", async () => {
     const l = await startedLeague({ players: 1 });
     await expect(

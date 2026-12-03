@@ -40,19 +40,19 @@ written and features ship.
 | F6  | Draft setup and start           | F3, F4         | Done        |
 | F7  | Draft engine and timers         | F5, F6         | Done        |
 | F8  | Draft room UI                   | F7             | Done        |
-| F9  | Live feed and big screen        | F7             | Spec written |
+| F9  | Live feed and big screen        | F7             | Done        |
 | F10 | Board generation                | F7             | Not started |
 | F11 | Board view and export           | F10            | Not started |
 
 ## Status And Handoff
 
-Built and committed: **F0 to F8**. Nothing is half done. The working tree is clean.
+Built and committed: **F0 to F9**. Nothing is half done. The working tree is clean.
 
-**Next: F9 (Live feed and big screen).** Its spec does not exist yet. Settle its open
-questions with the user first (see the F9 section, including the notes from F8).
+**Next: F10 (Board generation).** Its spec does not exist yet. Settle its open
+questions with the user first (see the F10 section, including the notes from F7).
 
 Unconfirmed manual checks: F6 (`draft-setup` 6.3 to 6.6), F7 (`draft-engine` 6.3 to
-6.7) and F8 (`draft-room` 7.3 to 7.8).
+6.7), F8 (`draft-room` 7.3 to 7.8) and F9 (`big-screen` 6.3 to 6.7).
 
 F5 manual checks (`realtime-events` 6.3 to 6.6: Activity list, two-tab live updates,
 offline catch-up, 360px) have not been confirmed by the user.
@@ -353,6 +353,13 @@ From earlier features:
 - A full-screen mode built for a shared display.
 
 
+Decided: `/leagues/[id]/screen` (own route group, no shell, dark); All groups by
+default with `?group=N` for one group; a 5-second card per new pick (queued, the
+newest 3 kept); a Feed tab in the draft room shared with the screen; members only;
+Fullscreen and a wake lock (https only); optional chime; final grids when complete; a
+dev bot delay (0, 3, 10 s) so a seeded draft can be watched. See
+`.kiro/specs/big-screen/`.
+
 From earlier features:
 - Reuse from F8: `readRoomSnapshot` and `GET .../draft/state` (every group's picks at
   one `lastSeq`), `useRoom` (snapshot plus live events), `applyEvents`, `describePick`,
@@ -374,6 +381,9 @@ From earlier features:
 
 
 From earlier features:
+- F9's screen shows final grids when complete; once boards exist it could show them
+  (an F11 decision). The engine's last function body is in migration 0012
+  (`draft_record_pick`, `settle_league`); `draft_complete_if_done` is still 0011's.
 - F7 calls `draft_complete_if_done` (SQL, migration 0011) in the transaction of the
   last pick. It sets `in_progress`, `draft_completed_at` and appends
   `draft_completed`. Add board generation there (a new migration replacing the

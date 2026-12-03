@@ -1,0 +1,200 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 100dvh;
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+}
+
+.league {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  text-transform: uppercase;
+}
+
+.view,
+.where,
+.label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-lg);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+}
+
+/* All groups: up to four side by side, then wrapping. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5);
+}
+
+@media (min-width: 1400px) {
+  .columns {
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.groupName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+}
+
+.onClock {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.clock {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-lg);
+}
+
+.recent li {
+  overflow-wrap: anywhere;
+}
+
+.pickNo {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One group, full size (the wireframe). */
+.groupFull {
+  flex: 1;
+  padding: var(--space-6);
+}
+
+.groupFull .onClock {
+  font-size: var(--text-4xl);
+}
+
+.groupFull .clock {
+  font-size: var(--text-4xl);
+}
+
+.groupFull .recent {
+  font-size: var(--text-xl);
+}
+
+.feedPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.complete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* The pick card: over everything, centred, for a few seconds. */
+.moment {
+  position: fixed;
+  inset: auto var(--space-6) var(--space-6);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-raised);
+  box-shadow: var(--glow-accent), var(--shadow-2);
+  animation: rise var(--motion-base) ease-out;
+}
+
+.momentGroup {
+  margin: 0;
+  color: var(--color-accent-ink);
+  font-size: var(--text-lg);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.momentName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+.momentText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moment {
+    animation: none;
+  }
+}

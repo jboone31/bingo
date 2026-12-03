@@ -5,6 +5,11 @@
   color: var(--color-text);
 }
 
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
 .top {
   display: flex;
   flex-direction: column;

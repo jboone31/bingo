@@ -1,0 +1,281 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "@/components/ui/Toast";
+import type { RoomSnapshot } from "@/lib/draftRoom/types";
+import type { LeagueEvent } from "@/lib/events/types";
+
+const m = vi.hoisted(() => ({
+  replace: vi.fn(),
+  feed: { events: [] as LeagueEvent[], connection: "live" as string },
+  load: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: m.replace, refresh: vi.fn(), push: vi.fn() }),
+}));
+vi.mock("@/components/realtime/useLeagueEvents", () => ({
+  useLeagueEvents: () => m.feed,
+}));
+vi.mock("./loadDraftEvents", () => ({ loadDraftEvents: m.load }));
+
+import { DraftRoom } from "@/components/draftRoom/DraftRoom";
+import { BigScreen } from "./BigScreen";
+
+const FUTURE = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+
+const ev = (
+  seq: number,
+  type: string,
+  payload: Record<string, unknown>,
+): LeagueEvent => ({
+  id: `e${seq}`,
+  leagueId: "L1",
+  seq,
+  type,
+  payload,
+  actorId: null,
+  createdAt: "2026-03-01T19:00:00.000Z",
+});
+
+function group(
+  number: number,
+  ids: string[],
+  over: Partial<RoomSnapshot["groups"][0]> = {},
+) {
+  return {
+    number,
+    order: ids.map((id) => ({ userId: id, name: id.toUpperCase() })),
+    nextPick: 1,
+    totalPicks: ids.length * 25,
+    deadline: FUTURE,
+    finished: false,
+    picks: [],
+    ...over,
+  };
+}
+
+function snapshot(over: Partial<RoomSnapshot> = {}): RoomSnapshot {
+  return {
+    lastSeq: 30,
+    status: "drafting",
+    pickSeconds: 60,
+    myGroup: 1,
+    groups: [
+      group(1, ["me", "sam"]),
+      group(2, ["ada", "bo"]),
+      group(3, ["cy", "di"]),
+    ],
+    pool: Array.from({ length: 60 }, (_, i) => ({
+      id: `s${i}`,
+      text: `Square ${i}`,
+      submitter: "",
+      category: "",
+    })),
+    queue: [],
+    ...over,
+  };
+}
+
+const show = (state = snapshot(), view: "all" | number = "all") =>
+  render(
+    <ToastProvider>
+      <BigScreen
+        leagueId="L1"
+        leagueName="Office 2026"
+        viewerId="me"
+        initial={state}
+        initialView={view}
+      />
+    </ToastProvider>,
+  );
+
+beforeEach(() => {
+  m.replace.mockReset();
+  m.feed = { events: [], connection: "live" };
+  m.load.mockReset().mockResolvedValue([]);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("BigScreen views", () => {
+  it("shows every group with its clock, and a combined feed", async () => {
+    m.load.mockResolvedValue([
+      ev(29, "pick_made", { group: 2, round: 1, name: "Ada", text: "Rain" }),
+    ]);
+    show();
+    for (const n of [1, 2, 3]) {
+      expect(
+        screen.getByRole("region", { name: `Group ${n}` }),
+      ).toBeInTheDocument();
+    }
+    expect(screen.getAllByRole("timer")).toHaveLength(3);
+    expect(
+      screen.getByText("All groups", { selector: "p" }),
+    ).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole("region", { name: "Latest" })).findByText(
+        "Group 2, round 1: Ada picked \u201cRain\u201d",
+      ),
+    ).toBeInTheDocument();
+    expect(m.load).toHaveBeenCalledWith("L1", null, 12);
+  });
+
+  it("shows one group full size, and the selector updates the URL", async () => {
+    show(snapshot(), 2);
+    expect(screen.getAllByRole("region", { name: /^Group \d$/ })).toHaveLength(
+      1,
+    );
+    expect(screen.getByRole("region", { name: "Group 2" })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("View"), "all");
+    expect(m.replace).toHaveBeenCalledWith("?", { scroll: false });
+    await userEvent.selectOptions(screen.getByLabelText("View"), "3");
+    expect(m.replace).toHaveBeenLastCalledWith("?group=3", { scroll: false });
+    expect(screen.getByRole("region", { name: "Group 3" })).toBeInTheDocument();
+  });
+
+  it("always shows the one group of a one-group league, with no selector", () => {
+    show(snapshot({ groups: [group(1, ["me", "sam"])] }), "all");
+    expect(screen.getByRole("region", { name: "Group 1" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("View")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Latest" })).toBeNull();
+  });
+
+  it("pages through the final grids once complete", async () => {
+    const state = snapshot({ status: "in_progress" });
+    show(state);
+    expect(screen.getByText("The draft is complete")).toBeInTheDocument();
+    expect(screen.getByRole("table")).toHaveTextContent("ME");
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("table")).toHaveTextContent("ADA");
+    expect(screen.getByText("Group 2 of 3")).toBeInTheDocument();
+    expect(screen.queryAllByRole("timer")).toHaveLength(0);
+  });
+});
+
+describe("BigScreen display", () => {
+  it("hides Fullscreen where it is not supported, and shows it where it is", async () => {
+    Object.defineProperty(document, "fullscreenEnabled", {
+      value: false,
+      configurable: true,
+    });
+    show();
+    expect(screen.queryByRole("button", { name: "Fullscreen" })).toBeNull();
+    cleanup();
+    Object.defineProperty(document, "fullscreenEnabled", {
+      value: true,
+      configurable: true,
+    });
+    const request = vi.fn().mockResolvedValue(undefined);
+    document.documentElement.requestFullscreen = request;
+    show();
+    await userEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
+    expect(request).toHaveBeenCalled();
+  });
+
+  it("holds a wake lock, and takes it again when the tab becomes visible", async () => {
+    const release = vi.fn().mockResolvedValue(undefined);
+    const request = vi.fn().mockResolvedValue({ release });
+    Object.defineProperty(navigator, "wakeLock", {
+      value: { request },
+      configurable: true,
+    });
+    const { unmount } = show();
+    await act(async () => {});
+    expect(request).toHaveBeenCalledWith("screen");
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(request).toHaveBeenCalledTimes(2);
+    unmount();
+    expect(release).toHaveBeenCalled();
+  });
+
+  it("keeps the card's animation out of reduced motion", () => {
+    const css = readFileSync(join(__dirname, "BigScreen.module.css"), "utf8");
+    const reduced = css.slice(
+      css.indexOf("@media (prefers-reduced-motion: reduce)"),
+    );
+    expect(reduced).toMatch(/\.moment\s*\{\s*animation:\s*none;/);
+  });
+});
+
+describe("pick moments", () => {
+  it("shows a card for a new pick, never for the snapshot, one after another", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    m.feed = {
+      events: [
+        ev(30, "pick_made", { group: 1, name: "Old", text: "Already in" }),
+        ev(31, "pick_made", {
+          group: 2,
+          name: "Ada",
+          text: "Rain",
+          auto: false,
+        }),
+        ev(32, "pick_made", { group: 3, name: "Cy", text: "Snow", auto: true }),
+      ],
+      connection: "live",
+    };
+    show();
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+    });
+    const card = () => screen.getByText(/picked/, { selector: "p" });
+    expect(card()).toHaveTextContent("Ada picked");
+    expect(screen.getByText("\u201cRain\u201d")).toBeInTheDocument();
+    expect(screen.queryByText("Old picked")).toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(card()).toHaveTextContent("Cy picked (auto)");
+    await act(async () => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(screen.queryByText(/picked/, { selector: "p" })).toBeNull();
+  });
+});
+
+describe("the room's Feed tab", () => {
+  it("lists draft events newest first, filters by group, and shows more", async () => {
+    m.load
+      .mockResolvedValueOnce(
+        Array.from({ length: 100 }, (_, i) =>
+          ev(130 - i, "pick_made", {
+            group: (i % 3) + 1,
+            round: 1,
+            name: `P${130 - i}`,
+            text: `T${130 - i}`,
+          }),
+        ),
+      )
+      .mockResolvedValueOnce([ev(10, "draft_started", { groupCount: 3 })]);
+    render(
+      <ToastProvider>
+        <DraftRoom leagueId="L1" viewerId="me" initial={snapshot()} />
+      </ToastProvider>,
+    );
+    const feed = await screen.findByRole("list", { name: "Draft feed" });
+    const items = within(feed).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("P130 picked");
+    expect(items).toHaveLength(100);
+    await userEvent.selectOptions(screen.getByLabelText("Show"), "2");
+    const filtered = within(
+      screen.getByRole("list", { name: "Draft feed" }),
+    ).getAllByRole("listitem");
+    expect(filtered.every((li) => li.textContent?.startsWith("Group 2"))).toBe(
+      true,
+    );
+    await userEvent.selectOptions(screen.getByLabelText("Show"), "all");
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+    expect(m.load).toHaveBeenLastCalledWith("L1", 31, 100);
+    expect(
+      await screen.findByText("The draft started with 3 groups"),
+    ).toBeInTheDocument();
+  });
+});

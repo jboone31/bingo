@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   lockMySeedLeague: vi.fn(),
   devExpire: vi.fn(),
   setDevBots: vi.fn(),
+  setDevBotSeconds: vi.fn(),
   actAs: vi.fn(),
 }));
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: m.getSessionUser }));
@@ -26,8 +27,10 @@ vi.mock("@/lib/dev/reset", () => ({
   lockMySeedLeague: m.lockMySeedLeague,
 }));
 vi.mock("@/lib/draft/engine.server", () => ({
+  BOT_DELAYS: [0, 3, 10],
   devExpire: m.devExpire,
   setDevBots: m.setDevBots,
+  setDevBotSeconds: m.setDevBotSeconds,
 }));
 vi.mock("@/lib/dev/actAs", () => ({ actAs: m.actAs }));
 
@@ -231,5 +234,23 @@ describe("draft", () => {
     expect(m.setDevBots).toHaveBeenLastCalledWith({}, LEAGUE, true);
     await draftPost(req({ leagueId: LEAGUE, action: "bots_off" }), ctx);
     expect(m.setDevBots).toHaveBeenLastCalledWith({}, LEAGUE, false);
+  });
+
+  it("sets the bot delay to 0, 3 or 10 seconds only", async () => {
+    m.lockMySeedLeague.mockResolvedValue(true);
+    m.setDevBotSeconds.mockResolvedValue(0);
+    const res = await draftPost(
+      req({ leagueId: LEAGUE, action: "bot_delay", seconds: 3 }),
+      ctx,
+    );
+    expect(res.status).toBe(200);
+    expect(m.setDevBotSeconds).toHaveBeenCalledWith({}, LEAGUE, 3);
+    for (const body of [
+      { leagueId: LEAGUE, action: "bot_delay", seconds: 5 },
+      { leagueId: LEAGUE, action: "bot_delay" },
+      { leagueId: LEAGUE, action: "expire", seconds: 3 },
+    ]) {
+      expect((await draftPost(req(body), ctx)).status).toBe(400);
+    }
   });
 });

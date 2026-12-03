@@ -44,6 +44,8 @@ export function Button({
 type ButtonLinkProps = LookProps & {
   href: string;
   children: ReactNode;
+  /** Open in a new tab (the big screen). */
+  newTab?: boolean;
 };
 
 export function ButtonLink({
@@ -51,9 +53,14 @@ export function ButtonLink({
   size = "md",
   href,
   children,
+  newTab = false,
 }: ButtonLinkProps) {
   return (
-    <Link href={href} className={look(variant, size)}>
+    <Link
+      href={href}
+      className={look(variant, size)}
+      {...(newTab ? { target: "_blank", rel: "noopener" } : {})}
+    >
       {children}
     </Link>
   );

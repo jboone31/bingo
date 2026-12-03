@@ -205,3 +205,59 @@ describe("settle (model)", () => {
     expect(after.queues.b).not.toContain("s9");
   });
 });
+
+describe("settle with a bot delay (model)", () => {
+  /** Two-player group: a real player then a bot, everyone's first deadline at 0. */
+  const league = (botSeconds: number): ModelLeague => ({
+    pickSeconds: 60,
+    pool: Array.from({ length: 60 }, (_, i) => `s${i}`),
+    queues: {},
+    groups: [{ order: ["real", "bot"], picks: [], nextPick: 1, deadline: 0 }],
+    bots: new Set(["bot"]),
+    botSeconds,
+    completed: false,
+  });
+
+  it("gives a bot's turn the short deadline and waits for it", () => {
+    // At t=0 the real player's turn expires; the bot's turn (pick 2) gets 3 s.
+    const first = settle(league(3), 0, () => 0);
+    expect(first.picks).toBe(1);
+    expect(first.league.groups[0].deadline).toBe(3000);
+    // Not due before then.
+    expect(settle(first.league, 2999, () => 0).picks).toBe(0);
+    // At 3 s the bot picks; pick 3 is the bot again (snake), another 3 s.
+    const second = settle(first.league, 3000, () => 0);
+    expect(second.picks).toBe(1);
+    expect(second.league.groups[0].deadline).toBe(6000);
+  });
+
+  it("keeps the pick timer for real players", () => {
+    // Picks 2 and 3 are the bot's; pick 4 is the real player's: 60 s after pick 3.
+    const s1 = settle(league(3), 6000, () => 0);
+    const g = s1.league.groups[0];
+    expect(g.nextPick).toBe(4);
+    expect(g.deadline).toBe(6000 + 60_000);
+  });
+
+  it("with a delay, never picks for a bot before its deadline", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 20_000 }), (now) => {
+        const after = settle(league(10), now, () => 0).league.groups[0];
+        for (const p of after.picks) {
+          if (p.userId === "bot") {
+            // The bot's turn started at 0 (pick 2) or later; it cannot be picked
+            // before 10 s after the start of that turn.
+            expect(now).toBeGreaterThanOrEqual(10_000);
+          }
+        }
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it("with no delay, bots still pick at once", () => {
+    const after = settle(league(0), 0, () => 0).league.groups[0];
+    // Real player's pick 1 (expired), then bot picks 2 and 3 at once.
+    expect(after.nextPick).toBe(4);
+  });
+});

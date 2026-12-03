@@ -129,3 +129,34 @@ export async function devAdvance(
   );
   return Number(rows[0].n);
 }
+
+/** The dev bot delays allowed (seconds). 0 means bots pick at once. */
+export const BOT_DELAYS = [0, 3, 10] as const;
+export type BotDelay = (typeof BOT_DELAYS)[number];
+
+/**
+ * Dev: set the bot delay. A seed player already on the clock gets the new short
+ * deadline from now (never later than their current one), then the league settles.
+ */
+export async function setDevBotSeconds(
+  tx: QueryRunner,
+  leagueId: string,
+  seconds: BotDelay,
+): Promise<number> {
+  await tx.query(
+    `update public.leagues set dev_bot_seconds = $2 where id = $1`,
+    [leagueId, seconds],
+  );
+  if (seconds > 0) {
+    await tx.query(
+      `update public.draft_clocks c
+          set deadline = least(c.deadline, now() + make_interval(secs => $2))
+         from public.leagues l
+        where c.league_id = $1 and l.id = c.league_id and l.dev_bots
+          and c.finished_at is null
+          and public.is_seed_user(public.draft_clock_user(c.group_id))`,
+      [leagueId, seconds],
+    );
+  }
+  return settleLeague(tx, leagueId);
+}

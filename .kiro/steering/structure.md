@@ -38,6 +38,8 @@ under `app/api/`. Tests are co-located with the file they cover.
 - `(app)/`: route group for signed-in pages. Its layout renders the app shell. URLs
   do not include `(app)`. `sign-in/` sits outside it and has its own layout.
 - `(app)/dev/components/`: component gallery, 404 unless `ENABLE_DEV_TOOLS=1`.
+- `(screen)/`: route group for the big screen (`/leagues/[leagueId]/screen`). Its layout
+  has no header or nav, forces dark and provides server time.
 
 ### Routes and pages
 
@@ -56,7 +58,9 @@ All API routes use the Node.js runtime and are built on `lib/api`. Pages sit und
   `.../queue/[submissionId]` (remove). Page: `leagues/[leagueId]/queue`.
 - **Draft**: `app/api/leagues/[leagueId]/draft/pick`, `.../draft/settle` (nudge) and
   `.../draft/state` (the room's snapshot). Page: `leagues/[leagueId]/draft`, the draft
-  room (dark), with a Draft tab in the league nav once the draft starts.
+  room (dark), with a Draft tab in the league nav once the draft starts. Big screen:
+  `/leagues/[leagueId]/screen` (in the `(screen)` group), linked from the room and the
+  overview.
   Dev: `app/api/dev/draft` (expire turns, bots).
 - **Dev**: `app/api/dev/` (`seed`, `reset` with scope `mine`, `league` or `all`,
   `act-as`, `sign-in`) and the `dev` page, which lists your seed leagues with a Delete
@@ -113,6 +117,8 @@ property-tested in isolation. Current modules:
   (subscribe, then catch up, coalesced). Server: `append.ts` (`appendLeagueEvent`) and
   `read.ts` (recent events through RLS).
 - `time/`: `clockOffset.ts`, the round-trip-midpoint server clock estimate (pure).
+- `screen/`: the big screen and feed (pure): `feed.ts` (`draftFeed`), `moments.ts`
+  (the pick-card queue), `view.ts` (`?group=`).
 - `draftRoom/`: the draft room's state. Pure: `types.ts`, `reduce.ts` (`applyEvents`),
   `select.ts` (turn, available pool, where taken, grid), `filter.ts` (the pool rules in
   the browser), `alert.ts` (title, urgency). Server: `snapshot.ts`
@@ -140,6 +146,8 @@ Shared React components.
 - `draft/`: the settings page's `DraftSetupPanel` (fields, live gate, Start with its
   confirmation), the overview's `GateSummary`, `DraftGroups`, `DraftStatus` and
   `Countdown` (server-time countdown that nudges settle).
+- `screen/`: the big screen (`BigScreen`, `GroupColumn`, `PickMoment`, `useWakeLock`)
+  and `DraftFeed` (the draft room's Feed tab too), with `loadDraftEvents` (RLS reads).
 - `draftRoom/`: the draft room (`DraftRoom`, `DraftBanner`, `RoomPool`, `RoomQueue`,
   `RoomPicks`, `GroupGrid`, `DraftConfirm`, `useRoom`, `sound.ts`).
 - `realtime/`: the Supabase event source, `useLeagueEvents`, and
@@ -158,7 +166,7 @@ Factories for the Supabase client in each runtime: `client.ts` (browser),
 ### `supabase/migrations/`
 
 Numbered SQL files (`NNNN_name.sql`), each wrapped in its own `begin; ... commit;`.
-Applied in order by `npm run db:migrate`. All eleven below are applied to the live project.
+Applied in order by `npm run db:migrate`. All twelve below are applied to the live project.
 
 | File | Adds |
 | --- | --- |
@@ -173,6 +181,7 @@ Applied in order by `npm run db:migrate`. All eleven below are applied to the li
 | `0009_league_events_actor_null` | lets `on delete set null` clear `actor_id` past the immutability trigger |
 | `0010_draft_setup` | `leagues.group_count`, `pick_seconds`, `draft_started_at`, settings guard, `draft_groups`, `draft_group_members` |
 | `0011_draft_engine` | `draft_clocks`, `draft_picks`, the engine functions, membership and queue guards, `available_submissions` views, the `pg_cron` job |
+| `0012_dev_bot_delay` | `leagues.dev_bot_seconds`, `draft_turn_deadline`; replaces `draft_record_pick` and `settle_league` |
 
 ### `scripts/`
 

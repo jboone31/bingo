@@ -69,10 +69,18 @@ export default async function LeagueOverviewPage({
           </Badge>
         }
       />
-      {drafting ? (
+      {!preDraft ? (
         <div className={styles.wide}>
           <ButtonLink href={`/leagues/${leagueId}/draft`} size="lg">
             Go to the draft room
+          </ButtonLink>{" "}
+          <ButtonLink
+            href={`/leagues/${leagueId}/screen`}
+            variant="secondary"
+            size="lg"
+            newTab
+          >
+            Big screen
           </ButtonLink>
         </div>
       ) : null}
@@ -91,7 +99,11 @@ export default async function LeagueOverviewPage({
       {showDevDraft ? (
         <div className={styles.wide}>
           <Panel title="Dev draft controls">
-            <DevDraftPanel leagueId={leagueId} bots={league.devBots} />
+            <DevDraftPanel
+              leagueId={leagueId}
+              bots={league.devBots}
+              botSeconds={league.devBotSeconds}
+            />
           </Panel>
         </div>
       ) : null}

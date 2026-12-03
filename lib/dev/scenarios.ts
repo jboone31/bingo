@@ -44,6 +44,8 @@ export interface ScenarioPlan {
   readonly devBots: boolean;
   /** Settle once after seeding, so bots pick up to the first real player's turn (F8). */
   readonly settleAfterSeed: boolean;
+  /** Dev bot delay in seconds, 0, 3 or 10 (F9). 0: bots pick at once. */
+  readonly devBotSeconds: number;
 }
 
 export interface Scenario {
@@ -73,6 +75,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   league_with_players: {
@@ -96,6 +99,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   league_full: {
@@ -118,6 +122,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   league_with_pool: {
@@ -141,6 +146,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   pool_ready: {
@@ -164,6 +170,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   queue_started: {
@@ -187,6 +194,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   league_with_activity: {
@@ -210,6 +218,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   ready_three_groups: {
@@ -233,6 +242,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   pool_short: {
@@ -256,6 +266,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   draft_started: {
@@ -279,6 +290,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   draft_mid: {
@@ -302,6 +314,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: true,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   draft_expired: {
@@ -325,6 +338,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: true,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   draft_last_round: {
@@ -348,6 +362,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
   draft_your_turn: {
@@ -371,6 +386,31 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: true,
       settleAfterSeed: true,
+      devBotSeconds: 0,
+    },
+  },
+  draft_screen: {
+    label: "Draft: big screen",
+    description:
+      "Drafting. 15 players in 3 groups, bots on with a 3-second pick delay, so the groups without you play out live. Open the big screen to watch.",
+    plan: {
+      leagueName: "[Seed] Draft big screen",
+      viewerRole: "admin",
+      fakeMembers: 14,
+      fakeAdmin: false,
+      draftAtOffsetDays: 0,
+      poolSubmissions: 125,
+      viewerQueueSize: 8,
+      fakeQueueSize: 10,
+      eventCount: 0,
+      groupCount: 3,
+      pickSeconds: 60,
+      startDraft: true,
+      advanceRounds: 0,
+      expireTurns: false,
+      devBots: true,
+      settleAfterSeed: true,
+      devBotSeconds: 3,
     },
   },
   member_view: {
@@ -394,6 +434,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: false,
       settleAfterSeed: false,
+      devBotSeconds: 0,
     },
   },
 };

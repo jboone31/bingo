@@ -166,6 +166,9 @@ say so in the spec and update this file.
 - Each feature lists the states it needs to be tested in (for example "pool full,
   ready to start") and adds them as entries in `lib/dev/scenarios.ts`, run by
   `lib/dev/seedScenario.ts`. The `/dev` page and routes read that registry.
+- Dev bots (`leagues.dev_bots`, `dev_bot_seconds`) are allowed only on seed leagues
+  (database checks). A bot delay above 0 gives seed players' turns a short deadline,
+  so the normal clock, nudges and backstop run them.
 - Every dev entry point goes through `isDevToolsEnabled()`: `ENABLE_DEV_TOOLS=1` and
   `VERCEL_ENV` not `production`. Never set the flag on Vercel Production.
 - Dev code touches only leagues with a `seed_scenario` tag and users that pass
