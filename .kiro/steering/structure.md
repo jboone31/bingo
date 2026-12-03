@@ -166,7 +166,7 @@ Factories for the Supabase client in each runtime: `client.ts` (browser),
 ### `supabase/migrations/`
 
 Numbered SQL files (`NNNN_name.sql`), each wrapped in its own `begin; ... commit;`.
-Applied in order by `npm run db:migrate`. All twelve below are applied to the live project.
+Applied in order by `npm run db:migrate`. All thirteen below are applied to the live project.
 
 | File | Adds |
 | --- | --- |
@@ -182,6 +182,7 @@ Applied in order by `npm run db:migrate`. All twelve below are applied to the li
 | `0010_draft_setup` | `leagues.group_count`, `pick_seconds`, `draft_started_at`, settings guard, `draft_groups`, `draft_group_members` |
 | `0011_draft_engine` | `draft_clocks`, `draft_picks`, the engine functions, membership and queue guards, `available_submissions` views, the `pg_cron` job |
 | `0012_dev_bot_delay` | `leagues.dev_bot_seconds`, `draft_turn_deadline`; replaces `draft_record_pick` and `settle_league` |
+| `0013_draft_timing` | bot delays 0, 3, 15; backstop every 2 seconds |
 
 ### `scripts/`
 

@@ -11,6 +11,8 @@ export interface Room {
   readonly connection: Connection;
   /** League events received since the snapshot, ascending (the feed shows them). */
   readonly events: readonly LeagueEvent[];
+  /** Read events missed so far now (after a nudge), without waiting for Realtime. */
+  readonly recheck: () => void;
   /** Read a fresh snapshot (after a refused pick); newer events still apply on top. */
   readonly resync: () => Promise<void>;
   /** Replace the viewer's queue order (after a local reorder, add or remove). */
@@ -25,7 +27,10 @@ export interface Room {
  */
 export function useRoom(leagueId: string, initial: RoomSnapshot): Room {
   const [base, setBase] = useState(initial);
-  const { events, connection } = useLeagueEvents(leagueId, [], initial.lastSeq);
+  const feed = useLeagueEvents(leagueId, [], initial.lastSeq);
+  const { events, connection } = feed;
+  const feedRecheck = feed.recheck;
+  const recheck = useCallback(() => feedRecheck?.(), [feedRecheck]);
   const state = useMemo(() => applyEvents(base, events), [base, events]);
 
   const resync = useCallback(async () => {
@@ -45,5 +50,5 @@ export function useRoom(leagueId: string, initial: RoomSnapshot): Room {
     setBase((current) => ({ ...current, queue: [...order] }));
   }, []);
 
-  return { state, connection, events, resync, setQueue };
+  return { state, connection, events, recheck, resync, setQueue };
 }

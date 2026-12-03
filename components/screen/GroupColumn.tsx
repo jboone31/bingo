@@ -15,15 +15,22 @@ export function GroupColumn({
   group,
   recent,
   size,
+  onNudged = noop,
 }: {
   leagueId: string;
   state: RoomSnapshot;
   group: RoomGroup;
   recent: number;
   size: "column" | "full";
+  /** After a nudge settles the league: read the new events now. */
+  onNudged?: () => void;
 }) {
   const running = !group.finished && state.status === "drafting";
-  const left = useCountdown(leagueId, running ? group.deadline : null, noop);
+  const left = useCountdown(
+    leagueId,
+    running ? group.deadline : null,
+    onNudged,
+  );
   const onClock = playerOnClock(group);
   const round = Math.min(
     25,

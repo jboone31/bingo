@@ -31,7 +31,7 @@ full-screen group-wide feed is available for a shared display"), `conventions.md
 - **After the draft**: "The draft is complete" with every group's final grid, one
   group at a time with Previous and Next, until boards arrive (F10, F11).
 - **Watchable bots (dev only)**:
-  - A per-league bot delay, `dev_bot_seconds` (0, 3 or 10), set from the dev draft
+  - A per-league bot delay, `dev_bot_seconds` (0, 3 or 15; changed from 10 after testing), set from the dev draft
     panel.
   - With bots on and a delay above 0, a seed player's turn gets a deadline of that
     many seconds instead of the pick timer, so the clock, countdown and nudges work as
@@ -88,7 +88,7 @@ full-screen group-wide feed is available for a shared display"), `conventions.md
 1. When the draft is complete, the screen shows "The draft is complete" and one
    group's full grid at a time, with Previous and Next.
 ### R8. Watchable bots (dev)
-1. The dev draft panel offers bot delay 0, 3 or 10 seconds. It is stored on the league
+1. The dev draft panel offers bot delay 0, 3 or 15 seconds. It is stored on the league
    and allowed only for seed leagues.
 2. With bots on and a delay `d > 0`, whenever a seed player comes on the clock their
    deadline is `d` seconds after their turn started. A real player's deadline uses

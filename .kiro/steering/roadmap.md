@@ -270,7 +270,7 @@ From earlier features:
   on demand, and let bots pick for chosen players, so the draft room can be tested
   without waiting.
 
-Decided: the engine is SQL (one implementation for routes and the 5-second `pg_cron`
+Decided: the engine is SQL (one implementation for routes and the 2-second `pg_cron`
 backstop) with a pure TypeScript model for tests; per-group clocks; manual picks
 restart the timer, auto-picks keep the schedule so missed turns cascade; picks carry a
 pick number; drafted squares leave the group's queues and pool view only; draft events
@@ -357,8 +357,12 @@ Decided: `/leagues/[id]/screen` (own route group, no shell, dark); All groups by
 default with `?group=N` for one group; a 5-second card per new pick (queued, the
 newest 3 kept); a Feed tab in the draft room shared with the screen; members only;
 Fullscreen and a wake lock (https only); optional chime; final grids when complete; a
-dev bot delay (0, 3, 10 s) so a seeded draft can be watched. See
-`.kiro/specs/big-screen/`.
+dev bot delay so a seeded draft can be watched. See `.kiro/specs/big-screen/`.
+
+Changed after F9 testing (migration 0013): bots take 15 s a pick by default (delays
+0, 3, 15; 0 to fast-forward), the backstop runs every 2 s, and every nudge re-reads
+events at once (and retries if it arrived before the server's deadline), so screens
+do not wait on Realtime. Realtime delivery itself is still unconfirmed in a browser.
 
 From earlier features:
 - Reuse from F8: `readRoomSnapshot` and `GET .../draft/state` (every group's picks at

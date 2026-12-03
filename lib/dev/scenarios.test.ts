@@ -310,7 +310,7 @@ describe("draft engine scenarios (F7)", () => {
 });
 
 describe("draft room scenario (F8)", () => {
-  it("draft_your_turn and draft_screen settle after seeding; nothing else does", () => {
+  it("only draft_your_turn settles after seeding", () => {
     expect(planFor("draft_your_turn")).toMatchObject({
       startDraft: true,
       devBots: true,
@@ -318,26 +318,24 @@ describe("draft room scenario (F8)", () => {
       viewerRole: "admin",
     });
     for (const name of names) {
-      if (name !== "draft_your_turn" && name !== "draft_screen") {
+      if (name !== "draft_your_turn") {
         expect(planFor(name)!.settleAfterSeed).toBe(false);
       }
     }
   });
 });
 
-describe("big screen scenario (F9)", () => {
-  it("draft_screen uses watchable bots; only it has a bot delay, always with bots on", () => {
-    expect(planFor("draft_screen")).toMatchObject({
-      startDraft: true,
-      devBots: true,
-      devBotSeconds: 3,
-      groupCount: 3,
-    });
+describe("bot pace (after F9)", () => {
+  it("every scenario with bots uses 15 seconds a pick; the rest use none", () => {
     for (const name of names) {
       const plan = planFor(name)!;
-      expect([0, 3, 10]).toContain(plan.devBotSeconds);
-      if (plan.devBotSeconds > 0) expect(plan.devBots).toBe(true);
-      if (name !== "draft_screen") expect(plan.devBotSeconds).toBe(0);
+      expect([0, 3, 15]).toContain(plan.devBotSeconds);
+      expect(plan.devBotSeconds).toBe(plan.devBots ? 15 : 0);
     }
+    expect(planFor("draft_screen")).toMatchObject({
+      devBots: true,
+      settleAfterSeed: false,
+    });
+    expect(planFor("draft_your_turn")).toMatchObject({ settleAfterSeed: true });
   });
 });

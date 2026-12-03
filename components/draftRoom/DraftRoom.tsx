@@ -33,7 +33,7 @@ export function DraftRoom({
   viewerId: string;
   initial: RoomSnapshot;
 }) {
-  const { state, connection, events, resync, setQueue } = useRoom(
+  const { state, connection, events, recheck, resync, setQueue } = useRoom(
     leagueId,
     initial,
   );
@@ -73,6 +73,7 @@ export function DraftRoom({
           state={state}
           viewerId={viewerId}
           connection={connection}
+          onNudged={recheck}
         />
         <div className={styles.tabs} role="tablist" aria-label="Draft room">
           {TABS.map((t) => (

@@ -55,18 +55,25 @@ export function DraftBanner({
   state,
   viewerId,
   connection,
+  onNudged = noop,
 }: {
   leagueId: string;
   state: RoomSnapshot;
   viewerId: string;
   connection: Connection;
+  /** After a nudge settles the league: read the new events now. */
+  onNudged?: () => void;
 }) {
   const group = myGroupOf(state);
   const turn = turnState(state, viewerId);
   const onClock = group ? playerOnClock(group) : null;
   const running =
     group !== null && !group.finished && state.status === "drafting";
-  const msLeft = useCountdown(leagueId, running ? group.deadline : null, noop);
+  const msLeft = useCountdown(
+    leagueId,
+    running ? group.deadline : null,
+    onNudged,
+  );
   const urgent = isUrgent(turn, msLeft);
 
   // The title counts down on your turn; the page's own title comes back afterwards.

@@ -49,7 +49,7 @@ export function BigScreen({
   initialView: ScreenView;
 }) {
   const router = useRouter();
-  const { state, connection, events } = useRoom(leagueId, initial);
+  const { state, connection, events, recheck } = useRoom(leagueId, initial);
   const [view, setView] = useState<ScreenView>(initialView);
   const [page, setPage] = useState(0);
   const sound = useSyncExternalStore(
@@ -176,6 +176,7 @@ export function BigScreen({
                 group={g}
                 recent={5}
                 size="column"
+                onNudged={recheck}
               />
             ))}
           </div>
@@ -201,6 +202,7 @@ export function BigScreen({
               group={g}
               recent={10}
               size="full"
+              onNudged={recheck}
             />
           ))
       )}

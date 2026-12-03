@@ -37,7 +37,7 @@ Migration `0012_dev_bot_delay.sql`:
 
 ## Server
 - `lib/dev/reset.ts` (or `engine.server.ts`): `setDevBotSeconds(tx, leagueId, s)`.
-- `POST /api/dev/draft` accepts the action `bot_delay` with `seconds` (0, 3 or 10).
+- `POST /api/dev/draft` accepts the action `bot_delay` with `seconds` (0, 3 or 15; changed from 10 after testing).
 - No new public route. The screen uses `readRoomSnapshot` and `/draft/state`.
 
 ## Layout And Routes
@@ -79,7 +79,7 @@ Migration `0012_dev_bot_delay.sql`:
 - The draft room's tabs become Pool, Queue, Picks and Feed. On wide screens, Feed sits
   under Picks in the side column. "Big screen" links (new tab) go in the room's top
   row and on the overview's draft panel.
-- `components/dev/DevDraftPanel.tsx`: a bot delay select (0, 3, 10).
+- `components/dev/DevDraftPanel.tsx`: a bot delay select (0, 3, 15).
 - Styles use tokens only. Large sizes use `--text-3xl` and `--text-4xl`. New tokens
   only if needed (a moment card size, added to `tokens.css`).
 

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { EventFeed, type FeedSnapshot } from "@/lib/events/feed";
 import { stateFromInitial } from "@/lib/events/fold";
 import type { LeagueEvent } from "@/lib/events/types";
@@ -12,16 +12,18 @@ export const RECHECK_MS = 60_000;
 /**
  * A league's events, kept current. `initial` is the server-loaded list and is read
  * once, on mount: a later server refresh must not reset what the feed already holds.
- * Returns events ascending by seq plus the connection state.
+ * Returns events ascending by seq, the connection state, and `recheck` to read
+ * anything missed right now (after a nudge, without waiting for Realtime).
  */
 export function useLeagueEvents(
   leagueId: string,
   initial: readonly LeagueEvent[],
   /** Catch up from after this seq (the room's snapshot), not from the first event. */
   fromSeq?: number,
-): FeedSnapshot {
+): FeedSnapshot & { recheck: () => void } {
   const seed = useRef(initial);
   const from = useRef(fromSeq);
+  const feedRef = useRef<EventFeed | null>(null);
   const [snapshot, setSnapshot] = useState<FeedSnapshot>(() => ({
     events: stateFromInitial(initial, fromSeq).events,
     connection: "connecting",
@@ -35,6 +37,7 @@ export function useLeagueEvents(
       from.current,
     );
     feed.start();
+    feedRef.current = feed;
 
     const visible = () => document.visibilityState === "visible";
     const onVisibility = () => {
@@ -49,8 +52,10 @@ export function useLeagueEvents(
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
       feed.close();
+      feedRef.current = null;
     };
   }, [leagueId]);
 
-  return snapshot;
+  const recheck = useCallback(() => feedRef.current?.recheck(), []);
+  return { ...snapshot, recheck };
 }

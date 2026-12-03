@@ -154,12 +154,12 @@ describe.skipIf(!hasDb)("draft engine lifecycle", { timeout: 180_000 }, () => {
     expect(await picks([...idle.groups.keys()][0])).toHaveLength(0);
   });
 
-  it("schedules the backstop every 5 seconds", async () => {
+  it("schedules the backstop every 2 seconds", async () => {
     const [job] = await getSql()`
       select schedule, command, active from cron.job
        where jobname = 'bingo_draft_settle'`;
     expect(job).toMatchObject({
-      schedule: "5 seconds",
+      schedule: "2 seconds",
       command: "select public.settle_due_drafts()",
       active: true,
     });

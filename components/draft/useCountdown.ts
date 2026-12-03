@@ -6,12 +6,18 @@ import { useServerNow } from "@/components/realtime/ServerClockProvider";
 export const TICK_MS = 250;
 /** Nudges wait a random 0 to this many ms after a deadline, so clients spread out. */
 export const NUDGE_JITTER_MS = 1000;
+/** A nudge that arrives before the server's deadline is retried, at most this often. */
+export const MAX_NUDGES = 3;
+/** Retry this long after the server's own deadline. */
+const RETRY_AFTER_MS = 250;
 
 /**
  * Milliseconds left until `deadline` in server time (null until mounted, so the server
  * render and hydration match). When it reaches zero, asks the server to settle the
- * league once per deadline, after a random pause, then calls `onNudged`. A null
- * deadline counts nothing and nudges nothing.
+ * league once per deadline, after a random pause, then calls `onNudged`. If the
+ * server says its deadline has not passed yet (this browser's clock estimate ran
+ * ahead), it nudges again just after the server's deadline, up to `MAX_NUDGES` times.
+ * A null deadline counts nothing and nudges nothing.
  */
 export function useCountdown(
   leagueId: string,
@@ -44,20 +50,38 @@ export function useCountdown(
   const nudged = useRef<string | null>(null);
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (deadline === null || left === null || left > 0) return;
+    if (deadline === null || due === null || left === null || left > 0) return;
     if (nudged.current === deadline) return;
     nudged.current = deadline;
-    pending.current = setTimeout(() => {
+    const nudge = (attempt: number) => {
       pending.current = null;
       void fetch(`/api/leagues/${leagueId}/draft/settle`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: "{}",
       })
+        .then(async (res) => {
+          const body = (await res.json().catch(() => ({}))) as {
+            now?: unknown;
+            picks?: unknown;
+          };
+          const serverAt = typeof body.now === "number" ? body.now : null;
+          const early = body.picks === 0 && serverAt !== null && serverAt < due;
+          if (early && attempt < MAX_NUDGES && nudged.current === deadline) {
+            pending.current = setTimeout(
+              () => nudge(attempt + 1),
+              due - serverAt + RETRY_AFTER_MS,
+            );
+          }
+        })
         .catch(() => undefined)
         .finally(() => after.current?.());
-    }, Math.random() * NUDGE_JITTER_MS);
-  }, [left, deadline, leagueId]);
+    };
+    pending.current = setTimeout(
+      () => nudge(1),
+      Math.random() * NUDGE_JITTER_MS,
+    );
+  }, [left, deadline, due, leagueId]);
   useEffect(
     () => () => {
       if (pending.current !== null) clearTimeout(pending.current);

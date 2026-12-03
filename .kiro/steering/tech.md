@@ -52,7 +52,7 @@ deadlines are data.
   a backstop when nobody is connected.
 - The auto-pick and its event always commit together.
 - Built in F7 as SQL functions (migration 0011): `settle_league`, `draft_pick`, and
-  `settle_due_drafts`, which `pg_cron` runs every 5 seconds (`bingo_draft_settle`;
+  `settle_due_drafts`, which `pg_cron` runs every 2 seconds (`bingo_draft_settle`;
   needs pg_cron 1.5 or later, the project has 1.6). Clients nudge through
   `POST .../draft/settle` 0 to 1 second after a deadline.
 

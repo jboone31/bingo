@@ -37,6 +37,62 @@ describe("formatRemaining", () => {
 });
 
 describe("Countdown", () => {
+  it("nudges again just after the server's deadline when it nudged early", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-01T19:00:00.000Z"));
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const due = new Date("2026-03-01T19:00:01.000Z").getTime();
+    // The first answer says the server's clock is 2 s behind: nothing was due yet.
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ now: due - 2000, picks: 0 }),
+      })
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({ now: due + 300, picks: 1 }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Countdown leagueId="L1" deadline="2026-03-01T19:00:01.000Z" />);
+    for (let i = 0; i < 6; i += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(250);
+      });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2250);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.mocked(Math.random).mockRestore();
+  });
+
+  it("does not retry when the deadline had passed and someone else already settled", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-01T19:00:00.000Z"));
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const due = new Date("2026-03-01T19:00:00.500Z").getTime();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ now: due + 100, picks: 0 }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Countdown leagueId="L1" deadline="2026-03-01T19:00:00.500Z" />);
+    for (let i = 0; i < 20; i += 1) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(250);
+      });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.mocked(Math.random).mockRestore();
+  });
+
   it("does not nudge at once when a passed deadline is replaced by a later one", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-01T19:00:10.000Z"));

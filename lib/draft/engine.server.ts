@@ -104,7 +104,10 @@ export async function devExpire(
   return settleLeague(tx, leagueId);
 }
 
-/** Dev: turn seed-player bots on or off, then settle. */
+/**
+ * Dev: turn seed-player bots on or off. Turning them on with no delay chosen uses
+ * the default (15 s a pick); choose Instant afterwards to fast-forward.
+ */
 export async function setDevBots(
   tx: QueryRunner,
   leagueId: string,
@@ -114,7 +117,17 @@ export async function setDevBots(
     leagueId,
     on,
   ]);
-  return settleLeague(tx, leagueId);
+  if (!on) return settleLeague(tx, leagueId);
+  const { rows } = await tx.query(
+    `select dev_bot_seconds from public.leagues where id = $1`,
+    [leagueId],
+  );
+  const current = Number(rows[0]?.dev_bot_seconds ?? 0);
+  return setDevBotSeconds(
+    tx,
+    leagueId,
+    (current === 0 ? DEFAULT_BOT_SECONDS : current) as BotDelay,
+  );
 }
 
 /** Dev seeding: force `picksPerGroup` auto-picks in each group. */
@@ -131,8 +144,10 @@ export async function devAdvance(
 }
 
 /** The dev bot delays allowed (seconds). 0 means bots pick at once. */
-export const BOT_DELAYS = [0, 3, 10] as const;
+export const BOT_DELAYS = [0, 3, 15] as const;
 export type BotDelay = (typeof BOT_DELAYS)[number];
+/** The bot delay turning bots on uses when none is set: about a real pick's pace. */
+export const DEFAULT_BOT_SECONDS: BotDelay = 15;
 
 /**
  * Dev: set the bot delay. A seed player already on the clock gets the new short

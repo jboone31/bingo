@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import styles from "./DevTools.module.css";
 
 type Action = "expire" | "bots_on" | "bots_off" | "bot_delay";
-const DELAYS = [0, 3, 10] as const;
+const DELAYS = [15, 3, 0] as const;
 
 /** Dev only, seed leagues only: expire the running turns, and seed-player bots. */
 export function DevDraftPanel({
@@ -76,13 +76,18 @@ export function DevDraftPanel({
         onChange={(e) => run("bot_delay", Number(e.target.value))}
         options={DELAYS.map((d) => ({
           value: String(d),
-          label: d === 0 ? "Instant" : `${d} seconds (watchable)`,
+          label:
+            d === 0
+              ? "Instant (fast-forward)"
+              : d === 15
+                ? "15 seconds (realistic)"
+                : "3 seconds",
         }))}
       />
       <p className={styles.muted}>
         Bots{" "}
         {bots
-          ? "are on: seed players pick from their queues at once."
+          ? "are on: seed players pick from their queues after the delay above."
           : "are off."}
       </p>
     </div>

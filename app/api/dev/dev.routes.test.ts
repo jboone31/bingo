@@ -27,7 +27,7 @@ vi.mock("@/lib/dev/reset", () => ({
   lockMySeedLeague: m.lockMySeedLeague,
 }));
 vi.mock("@/lib/draft/engine.server", () => ({
-  BOT_DELAYS: [0, 3, 10],
+  BOT_DELAYS: [0, 3, 15],
   devExpire: m.devExpire,
   setDevBots: m.setDevBots,
   setDevBotSeconds: m.setDevBotSeconds,

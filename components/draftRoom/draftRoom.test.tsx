@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   refresh: vi.fn(),
   feed: { events: [] as LeagueEvent[], connection: "live" as string },
   fromSeq: [] as (number | undefined)[],
+  recheck: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: m.refresh, push: vi.fn() }),
@@ -19,7 +20,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/components/realtime/useLeagueEvents", () => ({
   useLeagueEvents: (_id: string, _initial: unknown, fromSeq?: number) => {
     m.fromSeq.push(fromSeq);
-    return m.feed;
+    return { ...m.feed, recheck: m.recheck };
   },
 }));
 
@@ -95,6 +96,7 @@ beforeEach(() => {
   m.refresh.mockReset();
   m.feed = { events: [], connection: "live" };
   m.fromSeq = [];
+  m.recheck.mockReset();
   document.title = "Bingo Draft";
 });
 afterEach(() => {
@@ -263,6 +265,39 @@ describe("DraftBanner", () => {
     expect(
       screen.getByRole("button", { name: /Go to the draft banner/ }).className,
     ).toMatch(/turnBarUrgent/);
+  });
+
+  it("re-reads events right after its nudge, without waiting for Realtime", async () => {
+    vi.useFakeTimers({
+      toFake: [
+        "setTimeout",
+        "clearTimeout",
+        "setInterval",
+        "clearInterval",
+        "Date",
+      ],
+    });
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ now: Date.now() + 5000, picks: 1 }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const passed = new Date(Date.now() - 1000).toISOString();
+    const state = snapshot();
+    show({
+      ...state,
+      groups: [{ ...state.groups[0], deadline: passed }, state.groups[1]],
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    expect(
+      fetchMock.mock.calls.some(([url]) =>
+        String(url).endsWith("/draft/settle"),
+      ),
+    ).toBe(true);
+    expect(m.recheck).toHaveBeenCalled();
   });
 
   it("starts the feed at the snapshot's event number", () => {

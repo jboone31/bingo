@@ -9,7 +9,12 @@ import {
   seedQueueOrder,
   totalMembers,
 } from "./scenarios";
-import { devAdvance, settleLeague } from "@/lib/draft/engine.server";
+import {
+  devAdvance,
+  setDevBotSeconds,
+  settleLeague,
+  type BotDelay,
+} from "@/lib/draft/engine.server";
 import { startDraft } from "@/lib/draft/start";
 import { demoSquares } from "./demoSquares";
 import { insertSeedEvents } from "./seedEvents";
@@ -114,13 +119,13 @@ export async function seedScenario(
           [id],
         );
       }
-      if (plan.devBotSeconds > 0) {
-        await tx.query(
-          `update public.leagues set dev_bot_seconds = $2 where id = $1`,
-          [id, plan.devBotSeconds],
-        );
-      }
+      // Fast-forward first (instant bots), then slow the bots down to their pace. The
+      // delay also shortens a seed player's current turn, so nobody waits the full
+      // timer for the first bot pick.
       if (plan.settleAfterSeed) await settleLeague(tx, id);
+      if (plan.devBotSeconds > 0) {
+        await setDevBotSeconds(tx, id, plan.devBotSeconds as BotDelay);
+      }
     }
     return id;
   });

@@ -296,7 +296,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
   draft_mid: {
     label: "Draft: mid-way, bots on",
     description:
-      "Drafting. 15 players in 3 groups, 2 rounds done, bots on: seed players pick at once, so only your turns wait.",
+      "Drafting. 15 players in 3 groups, 2 rounds done, bots on at 15 seconds a pick, so only your turns take the full timer.",
     plan: {
       leagueName: "[Seed] Draft mid-way",
       viewerRole: "admin",
@@ -314,13 +314,13 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: true,
       settleAfterSeed: false,
-      devBotSeconds: 0,
+      devBotSeconds: 15,
     },
   },
   draft_expired: {
     label: "Draft: deadlines passed",
     description:
-      "Drafting. Every group's turn is past its deadline, so the backstop (or the next request) auto-picks once per group within about 5 seconds.",
+      "Drafting. Every group's turn is past its deadline, so the backstop (or the next request) auto-picks once per group within about 2 seconds.",
     plan: {
       leagueName: "[Seed] Draft deadlines passed",
       viewerRole: "admin",
@@ -368,7 +368,7 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
   draft_your_turn: {
     label: "Draft: your turn",
     description:
-      "Drafting. 15 players in 3 groups with queues, bots on and settled, so you are on the clock now. Groups with no real player finish on their own.",
+      "Drafting. 15 players in 3 groups with queues, bots fast-forwarded to your turn, then 15 seconds a pick. Groups with no real player finish during seeding.",
     plan: {
       leagueName: "[Seed] Draft your turn",
       viewerRole: "admin",
@@ -386,13 +386,13 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       expireTurns: false,
       devBots: true,
       settleAfterSeed: true,
-      devBotSeconds: 0,
+      devBotSeconds: 15,
     },
   },
   draft_screen: {
     label: "Draft: big screen",
     description:
-      "Drafting. 15 players in 3 groups, bots on with a 3-second pick delay, so the groups without you play out live. Open the big screen to watch.",
+      "Drafting. 15 players in 3 groups, bots on at 15 seconds a pick, so the groups without you play out live. Open the big screen to watch.",
     plan: {
       leagueName: "[Seed] Draft big screen",
       viewerRole: "admin",
@@ -409,8 +409,8 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       advanceRounds: 0,
       expireTurns: false,
       devBots: true,
-      settleAfterSeed: true,
-      devBotSeconds: 3,
+      settleAfterSeed: false,
+      devBotSeconds: 15,
     },
   },
   member_view: {
