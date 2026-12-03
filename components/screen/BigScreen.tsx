@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { GroupGrid } from "@/components/draftRoom/GroupGrid";
@@ -136,6 +137,9 @@ export function BigScreen({
       {complete ? (
         <section className={styles.complete} aria-label="Final picks">
           <p className={styles.onClock}>The draft is complete</p>
+          <p className={styles.view}>
+            <Link href={`/leagues/${leagueId}/board`}>Boards are ready</Link>
+          </p>
           {state.groups[page] ? (
             <GroupGrid
               state={state}

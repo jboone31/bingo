@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useCountdown } from "@/components/draft/useCountdown";
 import { Badge } from "@/components/ui/Badge";
@@ -171,6 +172,13 @@ export function DraftBanner({
         </div>
         {turn === "next" ? (
           <p className={styles.upNext}>You&apos;re up next</p>
+        ) : null}
+        {turn === "complete" ? (
+          <p className={styles.latest}>
+            <Link href={`/leagues/${leagueId}/board`}>
+              Boards are ready: see your board
+            </Link>
+          </p>
         ) : null}
         {group && latest ? (
           <p className={styles.latest}>

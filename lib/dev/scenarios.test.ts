@@ -15,8 +15,9 @@ import {
 const names = Object.keys(SCENARIOS);
 
 describe("scenarios", () => {
-  it("has the F2 to F9 scenarios", () => {
+  it("has the F2 to F10 scenarios", () => {
     expect([...names].sort()).toEqual([
+      "draft_complete",
       "draft_expired",
       "draft_last_round",
       "draft_mid",
@@ -283,7 +284,7 @@ describe("draft engine scenarios (F7)", () => {
       }
       if (plan.advanceRounds > 0) {
         expect(totalMembers(plan) % plan.groupCount).toBe(0);
-        expect(plan.advanceRounds).toBeLessThan(25);
+        expect(plan.advanceRounds).toBeLessThanOrEqual(25);
       }
     }
   });
@@ -337,5 +338,20 @@ describe("bot pace (after F9)", () => {
       settleAfterSeed: false,
     });
     expect(planFor("draft_your_turn")).toMatchObject({ settleAfterSeed: true });
+  });
+});
+
+describe("boards scenario (F10)", () => {
+  it("draft_complete forces all 25 rounds with equal groups and no bots", () => {
+    const plan = planFor("draft_complete")!;
+    expect(plan).toMatchObject({
+      startDraft: true,
+      advanceRounds: 25,
+      devBots: false,
+    });
+    expect(totalMembers(plan) % plan.groupCount).toBe(0);
+    expect(plan.poolSubmissions).toBeGreaterThanOrEqual(
+      (totalMembers(plan) / plan.groupCount) * 25,
+    );
   });
 });

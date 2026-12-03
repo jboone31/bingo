@@ -413,6 +413,30 @@ export const SCENARIOS: Readonly<Record<string, Scenario>> = {
       devBotSeconds: 15,
     },
   },
+  draft_complete: {
+    label: "Draft: complete, with boards",
+    description:
+      "In progress. 15 players in 3 groups, all 25 rounds auto-picked, so every player has a board. Open the Board tab.",
+    plan: {
+      leagueName: "[Seed] Draft complete",
+      viewerRole: "admin",
+      fakeMembers: 14,
+      fakeAdmin: false,
+      draftAtOffsetDays: 0,
+      poolSubmissions: 125,
+      viewerQueueSize: 8,
+      fakeQueueSize: 10,
+      eventCount: 0,
+      groupCount: 3,
+      pickSeconds: 60,
+      startDraft: true,
+      advanceRounds: 25,
+      expireTurns: false,
+      devBots: false,
+      settleAfterSeed: false,
+      devBotSeconds: 0,
+    },
+  },
   member_view: {
     label: "Regular member view",
     description:

@@ -237,7 +237,7 @@ describe("describeEvent", () => {
       "Group 2 finished its draft",
     );
     expect(text("draft_completed", { groups: 3 })).toBe(
-      "The draft is complete",
+      "The draft is complete. Boards are ready",
     );
   });
 

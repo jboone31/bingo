@@ -104,5 +104,7 @@ for behavior. Specs refine them but should not contradict them. Items marked
   for every player. Which round lands on which position is random.
 - The mapping is chosen once per league, when boards are generated, and is hidden
   from players until then.
+- Boards are generated in the transaction of the draft's last pick and never change.
+  Once generated, every member can see every board and the mapping.
 - Players view their card, export it as a PNG, and can export the full draft results
   as CSV. The CSV is for the admin's analysis.

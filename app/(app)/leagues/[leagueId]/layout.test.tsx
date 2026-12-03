@@ -71,4 +71,17 @@ describe("league layout navigation", () => {
     await show();
     expect(labels()).toEqual(["Overview", "Draft", "Pool", "Queue"]);
   });
+
+  it("adds the Board tab once the draft is complete", async () => {
+    m.getLeague.mockResolvedValue({
+      id: "L1",
+      name: "Office",
+      status: "in_progress",
+    });
+    m.listMembers.mockResolvedValue([
+      { userId: "u1", role: "member", displayName: "Me" },
+    ]);
+    await show();
+    expect(labels()).toEqual(["Overview", "Draft", "Board", "Pool", "Queue"]);
+  });
 });

@@ -471,6 +471,11 @@ describe("live updates", () => {
     expect(
       within(banner()).getByText("The draft is complete"),
     ).toBeInTheDocument();
+    expect(
+      within(banner()).getByRole("link", {
+        name: "Boards are ready: see your board",
+      }),
+    ).toBeInTheDocument();
     expect(within(banner()).queryByRole("timer")).toBeNull();
   });
 });

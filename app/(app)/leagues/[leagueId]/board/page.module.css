@@ -1,0 +1,9 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.picker {
+  max-width: 20rem;
+}

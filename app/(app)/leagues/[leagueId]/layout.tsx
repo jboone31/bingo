@@ -32,6 +32,9 @@ export default async function LeagueLayout({
     ...(league.status === "drafting" || league.status === "in_progress"
       ? [{ href: `/leagues/${leagueId}/draft`, label: "Draft" }]
       : []),
+    ...(league.status === "in_progress"
+      ? [{ href: `/leagues/${leagueId}/board`, label: "Board" }]
+      : []),
     { href: `/leagues/${leagueId}/pool`, label: "Pool" },
     { href: `/leagues/${leagueId}/queue`, label: "Queue" },
     ...(isAdmin

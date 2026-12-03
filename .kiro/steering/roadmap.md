@@ -41,18 +41,19 @@ written and features ship.
 | F7  | Draft engine and timers         | F5, F6         | Done        |
 | F8  | Draft room UI                   | F7             | Done        |
 | F9  | Live feed and big screen        | F7             | Done        |
-| F10 | Board generation                | F7             | Spec written |
+| F10 | Board generation                | F7             | Done        |
 | F11 | Board view and export           | F10            | Not started |
 
 ## Status And Handoff
 
-Built and committed: **F0 to F9**. Nothing is half done. The working tree is clean.
+Built and committed: **F0 to F10**. Nothing is half done. The working tree is clean.
 
-**Next: F10 (Board generation).** Its spec does not exist yet. Settle its open
-questions with the user first (see the F10 section, including the notes from F7).
+**Next: F11 (Board export).** Its spec does not exist yet. Settle its open questions
+with the user first (see the F11 section, including the notes from F10).
 
 Unconfirmed manual checks: F6 (`draft-setup` 6.3 to 6.6), F7 (`draft-engine` 6.3 to
-6.7), F8 (`draft-room` 7.3 to 7.8) and F9 (`big-screen` 6.3 to 6.7).
+6.7), F8 (`draft-room` 7.3 to 7.8), F9 (`big-screen` 6.3 to 6.7; the user reported
+the big screen working after the timing fix) and F10 (`boards` 5.3 to 5.5).
 
 F5 manual checks (`realtime-events` 6.3 to 6.6: Activity list, two-tab live updates,
 offline catch-up, 360px) have not been confirmed by the user.
@@ -384,6 +385,11 @@ From earlier features:
 Decided: the mapping is per league and stays hidden until boards are generated.
 
 
+Decided: boards and the layout are made in the transaction of the last pick
+(`generate_boards`, called from `draft_complete_if_done`), stored in `board_layouts`
+and `board_squares`, written once; every member sees every board; a basic board page
+(`/leagues/[id]/board`, Board tab) moved here from F11. See `.kiro/specs/boards/`.
+
 From earlier features:
 - F9's screen shows final grids when complete; once boards exist it could show them
   (an F11 decision). The engine's last function body is in migration 0012
@@ -394,13 +400,18 @@ From earlier features:
   function). Leagues completed before F10 (seed and test) need a backfill.
 ## F11: Board view and export
 
-- A view of the player's generated card.
+- A view of the player's generated card (basic page built in F10).
 - Export the card as a PNG.
 - Export the full draft results as CSV.
 
 Open: who can download the full CSV (admin only, or everyone).
 
 From earlier features:
+- F10 built the board page and `BoardCard` (a 5x5 table, positions 0 to 24, center
+  12) and `getBoard` (`lib/boards/read.ts`). F11 adds PNG export, CSV export and
+  styling. Decide whether the big screen shows boards when complete.
+- The CSV can join `draft_picks`, `board_squares` and `submissions`; the server reads
+  as the owner, so authorize in the route.
 - `serializeCsv` (`lib/pool/csv.ts`) quotes cells but does not guard against
   spreadsheet formulas. Neutralize cells that start with `=`, `+`, `-` or `@` in the
   export.

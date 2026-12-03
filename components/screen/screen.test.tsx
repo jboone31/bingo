@@ -150,6 +150,9 @@ describe("BigScreen views", () => {
     const state = snapshot({ status: "in_progress" });
     show(state);
     expect(screen.getByText("The draft is complete")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Boards are ready" }),
+    ).toHaveAttribute("href", "/leagues/L1/board");
     expect(screen.getByRole("table")).toHaveTextContent("ME");
     expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Next" }));

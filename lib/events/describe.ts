@@ -79,7 +79,7 @@ export function describeEvent(
         : "A group finished its draft";
     }
     case "draft_completed":
-      return "The draft is complete";
+      return "The draft is complete. Boards are ready";
     case "draft_started": {
       const groups = Number(p.groupCount);
       if (!Number.isInteger(groups) || groups < 2) return "The draft started";
