@@ -78,23 +78,3 @@
     font-size: var(--text-xs);
   }
 }
-
-/* The big screen. */
-.large {
-  max-width: none;
-}
-
-@media (min-width: 640px) {
-  .large .cell {
-    height: 13rem;
-  }
-  .large .lg {
-    font-size: var(--text-xl);
-  }
-  .large .md {
-    font-size: var(--text-lg);
-  }
-  .large .sm {
-    font-size: var(--text-md);
-  }
-}

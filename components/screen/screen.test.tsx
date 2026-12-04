@@ -241,7 +241,7 @@ describe("pick moments", () => {
     await act(async () => {
       vi.advanceTimersByTime(300);
     });
-    const card = () => screen.getByText(/picked/, { selector: "p" });
+    const card = () => screen.getByRole("status", { name: "Latest pick" });
     expect(card()).toHaveTextContent("Ada picked");
     expect(screen.getByText("\u201cRain\u201d")).toBeInTheDocument();
     expect(screen.queryByText("Old picked")).toBeNull();
@@ -252,7 +252,46 @@ describe("pick moments", () => {
     await act(async () => {
       vi.advanceTimersByTime(5000);
     });
-    expect(screen.queryByText(/picked/, { selector: "p" })).toBeNull();
+    // No card up: the strip shows the latest pick quietly, in the same place.
+    expect(screen.queryByText("\u201cSnow\u201d")).toBeNull();
+    expect(screen.getByText(/^Last: Cy picked/)).toBeInTheDocument();
+  });
+
+  it("shows the pick card in its own strip, never over the page", () => {
+    const css = readFileSync(join(__dirname, "BigScreen.module.css"), "utf8");
+    const block = (sel: string) => {
+      const i = css.indexOf(`${sel} {`);
+      return css.slice(i, css.indexOf("}", i));
+    };
+    expect(block(".moment")).not.toMatch(/position:\s*(fixed|absolute)/);
+    expect(css).not.toMatch(/position:\s*fixed/);
+  });
+});
+
+describe("no scrolling", () => {
+  it("fixes the screen to the window and never scrolls", () => {
+    const css = readFileSync(join(__dirname, "BigScreen.module.css"), "utf8");
+    const screenBlock = css.slice(
+      css.indexOf(".screen {"),
+      css.indexOf("}", css.indexOf(".screen {")),
+    );
+    expect(screenBlock).toMatch(/height:\s*100dvh/);
+    expect(screenBlock).toMatch(/overflow:\s*hidden/);
+    for (const file of ["BigScreen.module.css", "DraftFeed.module.css"]) {
+      const text = readFileSync(join(__dirname, file), "utf8");
+      expect(text, file).not.toMatch(/overflow(-[xy])?:\s*(auto|scroll)/);
+    }
+  });
+
+  it("lays out the main area and the strip as separate rows", () => {
+    m.feed = { events: [], connection: "live" };
+    show(snapshot({ groups: [group(1, ["me", "sam"])] }), "all");
+    const main = screen.getByRole("main");
+    expect(main.children).toHaveLength(3);
+    expect(main.children[2]).toHaveTextContent("Waiting for the next pick");
+    expect(
+      within(main.children[1] as HTMLElement).getByRole("timer"),
+    ).toBeInTheDocument();
   });
 });
 

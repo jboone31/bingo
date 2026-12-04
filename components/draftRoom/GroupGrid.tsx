@@ -8,16 +8,19 @@ export function GroupGrid({
   state,
   group,
   viewerId,
+  compact = false,
 }: {
   state: RoomSnapshot;
   group: RoomGroup;
   viewerId: string;
+  /** The big screen: one line per pick, sized to fit the window. */
+  compact?: boolean;
 }) {
   const grid = groupGrid(group);
   const current = currentCell(group);
   const text = new Map(state.pool.map((s) => [s.id, s.text]));
   return (
-    <div className={styles.gridWrap}>
+    <div className={cx(styles.gridWrap, compact && styles.gridCompact)}>
       <table className={styles.grid}>
         <caption className={styles.muted}>Group {group.number}</caption>
         <thead>

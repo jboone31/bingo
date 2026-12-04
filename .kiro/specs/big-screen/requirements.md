@@ -39,6 +39,14 @@ full-screen group-wide feed is available for a shared display"), `conventions.md
   - 0 keeps F7's behavior (bots pick at once).
   - This changes an F7 engine function, through a new migration.
 
+- **No scrolling** (added after F11 testing): the screen is exactly one window tall,
+  with rows for the header, the main area and a bottom strip. Sizes come from the
+  `--screen-*` tokens (the window height), so a bigger screen shows bigger text. What
+  does not fit is cut: lists drop their oldest lines and long text ends in an
+  ellipsis. The pick card lives in the bottom strip, never over the page; with no card
+  up, the strip shows the latest pick quietly. Boards are a square sized to the
+  remaining height. Final grids show one line per pick.
+
 ## User Stories And Acceptance Criteria
 ### R1. The screen
 1. `/leagues/[leagueId]/screen` is for members only (otherwise not found). It shows no

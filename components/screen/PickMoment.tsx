@@ -12,21 +12,26 @@ import {
   tickMoments,
   type Moment,
 } from "@/lib/screen/moments";
+import { cx } from "@/components/ui/cx";
 import styles from "./BigScreen.module.css";
 
 const TICK_MS = 250;
 
 /**
- * Shows each new pick as a large card for a few seconds, one after another (see
- * `lib/screen/moments.ts`). Picks already in the first snapshot never show. Chimes on
+ * The big screen's bottom strip. Each new pick shows there as a card for a few
+ * seconds, one after another (see `lib/screen/moments.ts`); otherwise it shows the
+ * latest pick quietly. It has its own row, so it never covers a timer. Picks already in the first snapshot never show. Chimes on
  * each card when sound is on.
  */
 export function PickMoment({
   events,
   fromSeq,
+  quiet,
 }: {
   events: readonly LeagueEvent[];
   fromSeq: number;
+  /** Shown quietly when no card is up: the latest pick, as a sentence. */
+  quiet: string | null;
 }) {
   const latest = useRef(events);
   useEffect(() => {
@@ -58,20 +63,31 @@ export function PickMoment({
     return () => clearInterval(timer);
   }, [fromSeq]);
 
-  if (!shown) return null;
+  if (!shown) {
+    return (
+      <div className={styles.strip}>
+        <p className={styles.stripQuiet}>
+          {quiet ?? "Waiting for the next pick"}
+        </p>
+      </div>
+    );
+  }
   return (
     <div
-      className={styles.moment}
+      className={cx(styles.strip, styles.moment)}
       role="status"
       aria-live="polite"
+      aria-label="Latest pick"
       key={shown.seq}
     >
-      {shown.group !== null ? (
-        <p className={styles.momentGroup}>Group {shown.group}</p>
-      ) : null}
-      <p className={styles.momentName}>
-        {shown.name} picked{shown.auto ? " (auto)" : ""}
-      </p>
+      <div className={styles.momentWho}>
+        {shown.group !== null ? (
+          <p className={styles.momentGroup}>Group {shown.group}</p>
+        ) : null}
+        <p className={styles.momentName}>
+          {shown.name} picked{shown.auto ? " (auto)" : ""}
+        </p>
+      </div>
       <p className={styles.momentText}>{`\u201c${shown.text}\u201d`}</p>
     </div>
   );

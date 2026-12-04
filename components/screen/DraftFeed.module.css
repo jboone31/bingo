@@ -39,10 +39,18 @@
   font-size: var(--text-sm);
 }
 
+.listLarge {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .listLarge .item {
-  padding: var(--space-3) 0;
+  padding: var(--screen-1) 0;
 }
 
 .listLarge .text {
-  font-size: var(--text-xl);
+  overflow: hidden;
+  font-size: var(--screen-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

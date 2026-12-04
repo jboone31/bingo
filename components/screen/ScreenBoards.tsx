@@ -1,11 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BoardCard } from "@/components/boards/BoardCard";
 import { Button } from "@/components/ui/Button";
 import type { BoardSquare } from "@/lib/boards/read";
 import type { RoomPlayer } from "@/lib/draftRoom/types";
 import styles from "./BigScreen.module.css";
 import { loadBoard } from "./loadBoard";
+import { ScreenBoard } from "./ScreenBoard";
 
 /** Seconds between boards with Auto on. */
 export const BOARD_SECONDS = 10;
@@ -81,17 +81,18 @@ export function ScreenBoards({
         </label>
       </div>
       <p className={styles.onClock}>{player.name}</p>
-      {squares === undefined ? (
-        <p className={styles.where}>Loading...</p>
-      ) : squares.length === 0 ? (
-        <p className={styles.where}>No board for this player.</p>
-      ) : (
-        <BoardCard
-          squares={squares}
-          owner={`${player.name}\u2019s board`}
-          large
-        />
-      )}
+      <div className={styles.fit}>
+        {squares === undefined ? (
+          <p className={styles.where}>Loading...</p>
+        ) : squares.length === 0 ? (
+          <p className={styles.where}>No board for this player.</p>
+        ) : (
+          <ScreenBoard
+            squares={squares}
+            owner={`${player.name}\u2019s board`}
+          />
+        )}
+      </div>
     </section>
   );
 }

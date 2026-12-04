@@ -15,16 +15,13 @@ const COLUMNS = ["B", "I", "N", "G", "O"];
 export function BoardCard({
   squares,
   owner,
-  large = false,
 }: {
   squares: readonly BoardSquare[];
   owner: string;
-  /** The big screen's size. */
-  large?: boolean;
 }) {
   const grid = boardGrid(squares);
   return (
-    <table className={cx(styles.board, large && styles.large)}>
+    <table className={styles.board}>
       <caption className={styles.caption}>{owner}</caption>
       <thead>
         <tr>

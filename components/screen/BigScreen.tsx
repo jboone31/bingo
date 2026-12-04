@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { cx } from "@/components/ui/cx";
+import { describeEvent } from "@/lib/events/describe";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { GroupGrid } from "@/components/draftRoom/GroupGrid";
@@ -72,6 +74,8 @@ export function BigScreen({
   const complete = state.status === "in_progress";
   const shownView: ScreenView = single ? numbers[0] : view;
   const status = CONNECTION[connection];
+  const lastPick = [...events].reverse().find((e) => e.type === "pick_made");
+  const latest = lastPick ? `Last: ${describeEvent(lastPick)}` : null;
 
   function choose(next: string) {
     const value: ScreenView = next === "all" ? "all" : Number(next);
@@ -82,7 +86,7 @@ export function BigScreen({
   }
 
   return (
-    <main className={styles.screen}>
+    <main className={cx(styles.screen, complete && styles.screenComplete)}>
       <header className={styles.top}>
         <div className={styles.title}>
           <h1 className={styles.league}>{leagueName}</h1>
@@ -136,112 +140,115 @@ export function BigScreen({
         </div>
       </header>
 
-      {complete ? (
-        <>
-          <div className={styles.controls}>
-            <Button
-              variant={finalView === "boards" ? "primary" : "secondary"}
-              aria-pressed={finalView === "boards"}
-              onClick={() => setFinalView("boards")}
-            >
-              Boards
-            </Button>
-            <Button
-              variant={finalView === "grids" ? "primary" : "secondary"}
-              aria-pressed={finalView === "grids"}
-              onClick={() => setFinalView("grids")}
-            >
-              Grids
-            </Button>
-          </div>
-          {finalView === "boards" ? (
-            <ScreenBoards
-              leagueId={leagueId}
-              players={state.groups.flatMap((g) => g.order)}
-            />
-          ) : (
-            <section className={styles.complete} aria-label="Final picks">
-              <p className={styles.onClock}>The draft is complete</p>
-              <p className={styles.view}>
-                <Link href={`/leagues/${leagueId}/board`}>
-                  Boards are ready
-                </Link>
-              </p>
-              {state.groups[page] ? (
-                <GroupGrid
-                  state={state}
-                  group={state.groups[page]}
-                  viewerId={viewerId}
-                />
-              ) : null}
-              {state.groups.length > 1 ? (
+      <div className={styles.main}>
+        {complete ? (
+          <>
+            <div className={styles.controls}>
+              <Button
+                variant={finalView === "boards" ? "primary" : "secondary"}
+                aria-pressed={finalView === "boards"}
+                onClick={() => setFinalView("boards")}
+              >
+                Boards
+              </Button>
+              <Button
+                variant={finalView === "grids" ? "primary" : "secondary"}
+                aria-pressed={finalView === "grids"}
+                onClick={() => setFinalView("grids")}
+              >
+                Grids
+              </Button>
+              <Link href={`/leagues/${leagueId}/board`}>Boards are ready</Link>
+            </div>
+            {finalView === "boards" ? (
+              <ScreenBoards
+                leagueId={leagueId}
+                players={state.groups.flatMap((g) => g.order)}
+              />
+            ) : (
+              <section className={styles.complete} aria-label="Final picks">
                 <div className={styles.controls}>
-                  <Button
-                    variant="secondary"
-                    disabled={page === 0}
-                    onClick={() => setPage(page - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <span>
-                    Group {state.groups[page]?.number} of {state.groups.length}
-                  </span>
-                  <Button
-                    variant="secondary"
-                    disabled={page >= state.groups.length - 1}
-                    onClick={() => setPage(page + 1)}
-                  >
-                    Next
-                  </Button>
+                  <p className={styles.onClock}>The draft is complete</p>
+                  {state.groups.length > 1 ? (
+                    <>
+                      <Button
+                        variant="secondary"
+                        disabled={page === 0}
+                        onClick={() => setPage(page - 1)}
+                      >
+                        Previous
+                      </Button>
+                      <span>
+                        Group {state.groups[page]?.number} of{" "}
+                        {state.groups.length}
+                      </span>
+                      <Button
+                        variant="secondary"
+                        disabled={page >= state.groups.length - 1}
+                        onClick={() => setPage(page + 1)}
+                      >
+                        Next
+                      </Button>
+                    </>
+                  ) : null}
                 </div>
-              ) : null}
+                <div className={styles.fit}>
+                  {state.groups[page] ? (
+                    <GroupGrid
+                      state={state}
+                      group={state.groups[page]}
+                      viewerId={viewerId}
+                      compact
+                    />
+                  ) : null}
+                </div>
+              </section>
+            )}
+          </>
+        ) : shownView === "all" ? (
+          <div className={styles.allGroups}>
+            <div className={styles.columns}>
+              {state.groups.map((g) => (
+                <GroupColumn
+                  key={g.number}
+                  leagueId={leagueId}
+                  state={state}
+                  group={g}
+                  recent={15}
+                  size="column"
+                  onNudged={recheck}
+                />
+              ))}
+            </div>
+            <section className={styles.feedPanel} aria-label="Latest">
+              <h2 className={styles.label}>Latest</h2>
+              <DraftFeed
+                leagueId={leagueId}
+                live={events}
+                groups={numbers}
+                limit={12}
+                large
+              />
             </section>
-          )}
-        </>
-      ) : shownView === "all" ? (
-        <>
-          <div className={styles.columns}>
-            {state.groups.map((g) => (
+          </div>
+        ) : (
+          state.groups
+            .filter((g) => g.number === shownView)
+            .map((g) => (
               <GroupColumn
                 key={g.number}
                 leagueId={leagueId}
                 state={state}
                 group={g}
-                recent={5}
-                size="column"
+                recent={25}
+                size="full"
                 onNudged={recheck}
               />
-            ))}
-          </div>
-          <section className={styles.feedPanel} aria-label="Latest">
-            <h2 className={styles.label}>Latest</h2>
-            <DraftFeed
-              leagueId={leagueId}
-              live={events}
-              groups={numbers}
-              limit={12}
-              large
-            />
-          </section>
-        </>
-      ) : (
-        state.groups
-          .filter((g) => g.number === shownView)
-          .map((g) => (
-            <GroupColumn
-              key={g.number}
-              leagueId={leagueId}
-              state={state}
-              group={g}
-              recent={10}
-              size="full"
-              onNudged={recheck}
-            />
-          ))
-      )}
-
+            ))
+        )}
+      </div>
       {complete ? null : (
-        <PickMoment events={events} fromSeq={initial.lastSeq} />
+        <PickMoment events={events} fromSeq={initial.lastSeq} quiet={latest} />
       )}
     </main>
   );

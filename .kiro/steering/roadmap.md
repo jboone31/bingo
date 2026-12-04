@@ -368,6 +368,10 @@ Changed after F9 testing (migration 0013): bots take 15 s a pick by default (del
 events at once (and retries if it arrived before the server's deadline), so screens
 do not wait on Realtime. Realtime delivery itself is still unconfirmed in a browser.
 
+Changed after F11 testing: the big screen never scrolls (one window tall, `--screen-*`
+tokens from the window height, overflow cut); the pick card has its own bottom strip
+so it cannot cover a timer; boards and final grids are sized to fit.
+
 From earlier features:
 - Reuse from F8: `readRoomSnapshot` and `GET .../draft/state` (every group's picks at
   one `lastSeq`), `useRoom` (snapshot plus live events), `applyEvents`, `describePick`,
