@@ -26,7 +26,11 @@ interface HandleOptions<I, P> {
   /** Validate the request. Throw {@link ApiError} to reject it. */
   parse: (request: NextRequest, params: P) => I | Promise<I>;
   /** Do the work for a signed-in user. May throw {@link ApiError}. */
-  run: (args: { user: SessionUser; input: I }) => Promise<NextResponse>;
+  /** May return a plain `Response` (a file download, an image). */
+  run: (args: {
+    user: SessionUser;
+    input: I;
+  }) => Promise<NextResponse | Response>;
 }
 
 /**
@@ -40,7 +44,7 @@ export function handle<I, P = Record<string, never>>(
   return async (
     request: NextRequest,
     context: { params: Promise<P> },
-  ): Promise<NextResponse> => {
+  ): Promise<NextResponse | Response> => {
     try {
       const params = await context.params;
       const input = await options.parse(request, params);

@@ -45,7 +45,8 @@ change it later.
 2. **Draft**: groups draft simultaneously on a per-turn clock. A live feed shows
    what is happening, including a full-screen view for a shared display.
 3. **Boards**: once all groups are done, boards are generated. Players view their
-   card and export it as an image. Full draft results export as CSV.
+   card (and everyone else's) and export it as an image. Every member can export
+   the full draft results as CSV.
 
 ## Experience Goals
 

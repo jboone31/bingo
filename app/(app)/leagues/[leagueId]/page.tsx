@@ -70,10 +70,25 @@ export default async function LeagueOverviewPage({
         }
       />
       {!preDraft ? (
-        <div className={styles.wide}>
-          <ButtonLink href={`/leagues/${leagueId}/draft`} size="lg">
-            Go to the draft room
-          </ButtonLink>{" "}
+        <div className={styles.actions}>
+          {drafting ? (
+            <ButtonLink href={`/leagues/${leagueId}/draft`} size="lg">
+              Go to the draft room
+            </ButtonLink>
+          ) : (
+            <>
+              <ButtonLink href={`/leagues/${leagueId}/board`} size="lg">
+                See the boards
+              </ButtonLink>
+              <ButtonLink
+                href={`/leagues/${leagueId}/draft`}
+                variant="ghost"
+                size="lg"
+              >
+                Draft results
+              </ButtonLink>
+            </>
+          )}
           <ButtonLink
             href={`/leagues/${leagueId}/screen`}
             variant="secondary"

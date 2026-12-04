@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { BoardCard } from "@/components/boards/BoardCard";
+import { BoardHeader } from "@/components/boards/BoardHeader";
 import { PlayerSelect } from "@/components/boards/PlayerSelect";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -67,6 +68,15 @@ export default async function BoardPage({
               viewerId={user.id}
             />
           </div>
+        ) : null}
+        {shown && squares.length > 0 ? (
+          <BoardHeader
+            leagueId={leagueId}
+            leagueName={league.name}
+            playerName={shown.displayName}
+            playerId={shown.userId}
+            isViewer={shown.userId === user.id}
+          />
         ) : null}
         {shown && squares.length > 0 ? (
           <BoardCard

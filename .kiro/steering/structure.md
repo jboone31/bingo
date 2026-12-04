@@ -62,7 +62,9 @@ All API routes use the Node.js runtime and are built on `lib/api`. Pages sit und
   `/leagues/[leagueId]/screen` (in the `(screen)` group), linked from the room and the
   overview.
 - **Board**: page `leagues/[leagueId]/board` (`?player=<userId>` for another member's),
-  with a Board tab once the league is `in_progress`.
+  with a Board tab once the league is `in_progress`. Downloads:
+  `app/api/leagues/[leagueId]/board/png` (`?player=`, a 1200 x 1400 PNG from `next/og`)
+  and `.../results.csv` (every member).
   Dev: `app/api/dev/draft` (expire turns, bots).
 - **Dev**: `app/api/dev/` (`seed`, `reset` with scope `mine`, `league` or `all`,
   `act-as`, `sign-in`) and the `dev` page, which lists your seed leagues with a Delete
@@ -119,8 +121,11 @@ property-tested in isolation. Current modules:
   (subscribe, then catch up, coalesced). Server: `append.ts` (`appendLeagueEvent`) and
   `read.ts` (recent events through RLS).
 - `time/`: `clockOffset.ts`, the round-trip-midpoint server clock estimate (pure).
-- `boards/`: `layout.ts` (positions 0 to 24, center 12, `boardGrid`; pure) and
-  `read.ts` (`getBoard`, `getBoardOwners`; RLS).
+- `boards/`: `layout.ts` (positions 0 to 24, center 12, `boardGrid`), `fit.ts` (text
+  sizes, `imageText`), `export.ts` (`resultRows`, `resultsCsv`, `safeCell`,
+  `fileSlug`), all pure; `read.ts` (`getBoard`, `getBoardOwners`; RLS) and
+  `results.ts` (`readResults`, `readBoardForImage`; one repeatable-read transaction,
+  membership checked in it).
 - `screen/`: the big screen and feed (pure): `feed.ts` (`draftFeed`), `moments.ts`
   (the pick-card queue), `view.ts` (`?group=`).
 - `draftRoom/`: the draft room's state. Pure: `types.ts`, `reduce.ts` (`applyEvents`),
@@ -150,8 +155,10 @@ Shared React components.
 - `draft/`: the settings page's `DraftSetupPanel` (fields, live gate, Start with its
   confirmation), the overview's `GateSummary`, `DraftGroups`, `DraftStatus` and
   `Countdown` (server-time countdown that nudges settle).
-- `boards/`: `BoardCard` (the 5x5 table) and `PlayerSelect`.
-- `screen/`: the big screen (`BigScreen`, `GroupColumn`, `PickMoment`, `useWakeLock`)
+- `boards/`: `BoardCard` (the 5x5 table), `BoardHeader` (downloads), `PlayerSelect`,
+  and `BoardImage` (the PNG layout, inline styles for `next/og`).
+- `screen/`: the big screen (`BigScreen`, `GroupColumn`, `PickMoment`, `ScreenBoards`,
+  `useWakeLock`)
   and `DraftFeed` (the draft room's Feed tab too), with `loadDraftEvents` (RLS reads).
 - `draftRoom/`: the draft room (`DraftRoom`, `DraftBanner`, `RoomPool`, `RoomQueue`,
   `RoomPicks`, `GroupGrid`, `DraftConfirm`, `useRoom`, `sound.ts`).

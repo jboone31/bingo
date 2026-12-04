@@ -93,7 +93,8 @@ even with exact entries (cause unknown), so phone testing uses the dev-only sign
 
 - (Settled in F7: one Realtime channel per league. Draft events go in
   `league_events`, because every member may see every group's picks.)
-- Whether PNG export is done in the browser or on the server.
+- (Settled in F11: the board PNG is drawn on the server with `next/og`, at
+  `GET .../board/png`.)
 
 ---
 

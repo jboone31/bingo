@@ -19,6 +19,7 @@ import styles from "./BigScreen.module.css";
 import { DraftFeed } from "./DraftFeed";
 import { GroupColumn } from "./GroupColumn";
 import { PickMoment } from "./PickMoment";
+import { ScreenBoards } from "./ScreenBoards";
 import { useWakeLock } from "./useWakeLock";
 
 const CONNECTION = {
@@ -53,6 +54,7 @@ export function BigScreen({
   const { state, connection, events, recheck } = useRoom(leagueId, initial);
   const [view, setView] = useState<ScreenView>(initialView);
   const [page, setPage] = useState(0);
+  const [finalView, setFinalView] = useState<"boards" | "grids">("boards");
   const sound = useSyncExternalStore(
     subscribeSound,
     readSoundChoice,
@@ -135,40 +137,67 @@ export function BigScreen({
       </header>
 
       {complete ? (
-        <section className={styles.complete} aria-label="Final picks">
-          <p className={styles.onClock}>The draft is complete</p>
-          <p className={styles.view}>
-            <Link href={`/leagues/${leagueId}/board`}>Boards are ready</Link>
-          </p>
-          {state.groups[page] ? (
-            <GroupGrid
-              state={state}
-              group={state.groups[page]}
-              viewerId={viewerId}
+        <>
+          <div className={styles.controls}>
+            <Button
+              variant={finalView === "boards" ? "primary" : "secondary"}
+              aria-pressed={finalView === "boards"}
+              onClick={() => setFinalView("boards")}
+            >
+              Boards
+            </Button>
+            <Button
+              variant={finalView === "grids" ? "primary" : "secondary"}
+              aria-pressed={finalView === "grids"}
+              onClick={() => setFinalView("grids")}
+            >
+              Grids
+            </Button>
+          </div>
+          {finalView === "boards" ? (
+            <ScreenBoards
+              leagueId={leagueId}
+              players={state.groups.flatMap((g) => g.order)}
             />
-          ) : null}
-          {state.groups.length > 1 ? (
-            <div className={styles.controls}>
-              <Button
-                variant="secondary"
-                disabled={page === 0}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </Button>
-              <span>
-                Group {state.groups[page]?.number} of {state.groups.length}
-              </span>
-              <Button
-                variant="secondary"
-                disabled={page >= state.groups.length - 1}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          ) : null}
-        </section>
+          ) : (
+            <section className={styles.complete} aria-label="Final picks">
+              <p className={styles.onClock}>The draft is complete</p>
+              <p className={styles.view}>
+                <Link href={`/leagues/${leagueId}/board`}>
+                  Boards are ready
+                </Link>
+              </p>
+              {state.groups[page] ? (
+                <GroupGrid
+                  state={state}
+                  group={state.groups[page]}
+                  viewerId={viewerId}
+                />
+              ) : null}
+              {state.groups.length > 1 ? (
+                <div className={styles.controls}>
+                  <Button
+                    variant="secondary"
+                    disabled={page === 0}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <span>
+                    Group {state.groups[page]?.number} of {state.groups.length}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    disabled={page >= state.groups.length - 1}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              ) : null}
+            </section>
+          )}
+        </>
       ) : shownView === "all" ? (
         <>
           <div className={styles.columns}>

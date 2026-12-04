@@ -46,6 +46,8 @@ type ButtonLinkProps = LookProps & {
   children: ReactNode;
   /** Open in a new tab (the big screen). */
   newTab?: boolean;
+  /** A file download from a route: a plain link with `download`, never prefetched. */
+  download?: boolean;
 };
 
 export function ButtonLink({
@@ -54,7 +56,15 @@ export function ButtonLink({
   href,
   children,
   newTab = false,
+  download = false,
 }: ButtonLinkProps) {
+  if (download) {
+    return (
+      <a href={href} className={look(variant, size)} download>
+        {children}
+      </a>
+    );
+  }
   return (
     <Link
       href={href}

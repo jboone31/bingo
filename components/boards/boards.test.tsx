@@ -7,6 +7,7 @@ const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
 import { BoardCard } from "./BoardCard";
+import { BoardHeader } from "./BoardHeader";
 import { PlayerSelect } from "./PlayerSelect";
 
 const squares = Array.from({ length: 25 }, (_, position) => ({
@@ -61,5 +62,63 @@ describe("PlayerSelect", () => {
     expect(replace).toHaveBeenLastCalledWith("?player=sam", { scroll: false });
     await userEvent.selectOptions(screen.getByLabelText("Board"), "me");
     expect(replace).toHaveBeenLastCalledWith("?", { scroll: false });
+  });
+});
+
+describe("BoardCard text sizes", () => {
+  it("steps text down for long squares", () => {
+    const sized = squares.map((s, i) => ({
+      ...s,
+      text:
+        i === 0 ? "x".repeat(30) : i === 1 ? "x".repeat(80) : "x".repeat(150),
+    }));
+    render(<BoardCard squares={sized} owner="Sized" />);
+    const cells = within(
+      screen.getByRole("table", { name: "Sized" }),
+    ).getAllByRole("cell");
+    const textClass = (i: number) => cells[i].querySelector("span")!.className;
+    expect(textClass(0)).toMatch(/lg/);
+    expect(textClass(1)).toMatch(/md/);
+    expect(textClass(2)).toMatch(/sm/);
+  });
+});
+
+describe("BoardHeader", () => {
+  it("downloads this board's PNG and the league's CSV", () => {
+    const { unmount } = render(
+      <BoardHeader
+        leagueId="L1"
+        leagueName="Office"
+        playerName="Me"
+        playerId="me"
+        isViewer
+      />,
+    );
+    expect(screen.getByText("Me (you)")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download PNG" })).toHaveAttribute(
+      "href",
+      "/api/leagues/L1/board/png",
+    );
+    expect(screen.getByRole("link", { name: "Download PNG" })).toHaveAttribute(
+      "download",
+    );
+    expect(screen.getByRole("link", { name: "Download CSV" })).toHaveAttribute(
+      "href",
+      "/api/leagues/L1/results.csv",
+    );
+    unmount();
+    render(
+      <BoardHeader
+        leagueId="L1"
+        leagueName="Office"
+        playerName="Sam"
+        playerId="sam"
+        isViewer={false}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Download PNG" })).toHaveAttribute(
+      "href",
+      "/api/leagues/L1/board/png?player=sam",
+    );
   });
 });

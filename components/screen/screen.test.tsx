@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   replace: vi.fn(),
   feed: { events: [] as LeagueEvent[], connection: "live" as string },
   load: vi.fn(),
+  loadBoard: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: m.replace, refresh: vi.fn(), push: vi.fn() }),
@@ -20,6 +21,7 @@ vi.mock("@/components/realtime/useLeagueEvents", () => ({
   useLeagueEvents: () => m.feed,
 }));
 vi.mock("./loadDraftEvents", () => ({ loadDraftEvents: m.load }));
+vi.mock("./loadBoard", () => ({ loadBoard: m.loadBoard }));
 
 import { DraftRoom } from "@/components/draftRoom/DraftRoom";
 import { BigScreen } from "./BigScreen";
@@ -96,6 +98,15 @@ beforeEach(() => {
   m.replace.mockReset();
   m.feed = { events: [], connection: "live" };
   m.load.mockReset().mockResolvedValue([]);
+  m.loadBoard.mockReset().mockImplementation(async (_l: string, user: string) =>
+    Array.from({ length: 25 }, (_, position) => ({
+      position,
+      round: position === 12 ? 1 : 2,
+      text: `${user} square ${position}`,
+      submitter: "",
+      category: "",
+    })),
+  );
 });
 afterEach(() => {
   cleanup();
@@ -149,6 +160,7 @@ describe("BigScreen views", () => {
   it("pages through the final grids once complete", async () => {
     const state = snapshot({ status: "in_progress" });
     show(state);
+    await userEvent.click(screen.getByRole("button", { name: "Grids" }));
     expect(screen.getByText("The draft is complete")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Boards are ready" }),
@@ -280,5 +292,42 @@ describe("the room's Feed tab", () => {
     expect(
       await screen.findByText("The draft started with 3 groups"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("big screen boards", () => {
+  it("opens on boards, one player at a time, with Previous, Next and wrap-around", async () => {
+    show(snapshot({ status: "in_progress" }));
+    const boards = screen.getByRole("region", { name: "Boards" });
+    expect(
+      await within(boards).findByRole("table", { name: "ME\u2019s board" }),
+    ).toHaveTextContent("me square 12");
+    expect(within(boards).getByText("1 of 6")).toBeInTheDocument();
+    await userEvent.click(
+      within(boards).getByRole("button", { name: "Previous" }),
+    );
+    expect(await within(boards).findByText("6 of 6")).toBeInTheDocument();
+    expect(
+      await within(boards).findByRole("table", { name: "DI\u2019s board" }),
+    ).toBeInTheDocument();
+    await userEvent.click(within(boards).getByRole("button", { name: "Next" }));
+    expect(within(boards).getByText("1 of 6")).toBeInTheDocument();
+  });
+
+  it("moves on every 10 seconds with Auto, and stops when Auto is off", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    show(snapshot({ status: "in_progress" }));
+    const boards = screen.getByRole("region", { name: "Boards" });
+    await act(async () => {
+      vi.advanceTimersByTime(10_000);
+    });
+    expect(within(boards).getByText("2 of 6")).toBeInTheDocument();
+    await act(async () => {
+      within(boards).getByLabelText("Auto").click();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(30_000);
+    });
+    expect(within(boards).getByText("2 of 6")).toBeInTheDocument();
   });
 });

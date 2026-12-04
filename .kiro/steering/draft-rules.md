@@ -106,5 +106,7 @@ for behavior. Specs refine them but should not contradict them. Items marked
   from players until then.
 - Boards are generated in the transaction of the draft's last pick and never change.
   Once generated, every member can see every board and the mapping.
-- Players view their card, export it as a PNG, and can export the full draft results
-  as CSV. The CSV is for the admin's analysis.
+- Players view their card and any other member's, and export a card as a PNG. Every
+  member can export the full draft results as CSV: one row per pick, plus one row per
+  square drafted in no group. After the draft, the league's focus moves from the draft
+  room to the boards.

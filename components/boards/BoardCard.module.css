@@ -1,6 +1,6 @@
 .board {
   width: 100%;
-  max-width: 48rem;
+  max-width: 56rem;
   border-collapse: separate;
   border-spacing: var(--space-1);
   table-layout: fixed;
@@ -14,13 +14,13 @@
 
 .letter {
   padding: var(--space-1);
+  color: var(--color-accent-ink);
   font-family: var(--font-display);
   font-size: var(--text-xl);
   text-align: center;
 }
 
 .cell {
-  position: relative;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -31,15 +31,25 @@
 }
 
 .center {
-  border-color: var(--color-accent);
+  border: 2px solid var(--color-accent);
   background: var(--color-raised);
   box-shadow: var(--glow-accent);
 }
 
 .text {
   display: block;
+  line-height: 1.2;
+}
+
+/* Phones: everything small; long squares smaller still. */
+.lg,
+.md {
   font-size: var(--text-xs);
-  line-height: 1.25;
+}
+
+.sm {
+  font-size: var(--text-xs);
+  letter-spacing: -0.01em;
 }
 
 .round {
@@ -49,11 +59,42 @@
   font-size: var(--text-xs);
 }
 
+.center .round {
+  color: var(--color-accent-ink);
+}
+
 @media (min-width: 640px) {
   .cell {
-    aspect-ratio: 1;
+    height: 9rem;
+    padding: var(--space-3);
   }
-  .text {
+  .lg {
+    font-size: var(--text-md);
+  }
+  .md {
     font-size: var(--text-sm);
+  }
+  .sm {
+    font-size: var(--text-xs);
+  }
+}
+
+/* The big screen. */
+.large {
+  max-width: none;
+}
+
+@media (min-width: 640px) {
+  .large .cell {
+    height: 13rem;
+  }
+  .large .lg {
+    font-size: var(--text-xl);
+  }
+  .large .md {
+    font-size: var(--text-lg);
+  }
+  .large .sm {
+    font-size: var(--text-md);
   }
 }

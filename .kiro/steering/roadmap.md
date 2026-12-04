@@ -42,18 +42,21 @@ written and features ship.
 | F8  | Draft room UI                   | F7             | Done        |
 | F9  | Live feed and big screen        | F7             | Done        |
 | F10 | Board generation                | F7             | Done        |
-| F11 | Board view and export           | F10            | Spec written |
+| F11 | Board view and export           | F10            | Done        |
 
 ## Status And Handoff
 
-Built and committed: **F0 to F10**. Nothing is half done. The working tree is clean.
+Built and committed: **F0 to F11**: the whole roadmap. Nothing is half done. The
+working tree is clean.
 
-**Next: F11 (Board export).** Its spec does not exist yet. Settle its open questions
-with the user first (see the F11 section, including the notes from F10).
+**Next:** nothing is planned. Candidates the user has mentioned or that are out of
+scope so far: marking squares as they happen during the year (`product.md`), admin
+transfer polish, a sign-in-free big screen link, and the open threads below.
 
 Unconfirmed manual checks: F6 (`draft-setup` 6.3 to 6.6), F7 (`draft-engine` 6.3 to
 6.7), F8 (`draft-room` 7.3 to 7.8), F9 (`big-screen` 6.3 to 6.7; the user reported
-the big screen working after the timing fix) and F10 (`boards` 5.3 to 5.5).
+the big screen working after the timing fix), F10 (`boards` 5.3 to 5.5) and F11
+(`board-export` 4.3 to 4.7).
 
 F5 manual checks (`realtime-events` 6.3 to 6.6: Activity list, two-tab live updates,
 offline catch-up, 360px) have not been confirmed by the user.
@@ -81,7 +84,7 @@ but has not confirmed these):
   asked whether to show them as typed; no answer yet.
 - Optional, not built: "Move to top" or "move to position" for long queues.
 - Decided to skip for now: attempt limits on join codes.
-- Still open product questions: F8 banner scope; F11 who can download the CSV; PNG export in browser or on the server.
+- Still open product questions: none from the original list (F8, F11 and PNG settled).
 
 **Building blocks to reuse, not rebuild:** `lib/api` (`handle`, `handlePublic`,
 `readJsonObject`, `parseUuid`, `ok`/`fail`); `lib/leagues/guard.ts` (`assertAllowed`,
@@ -404,7 +407,10 @@ From earlier features:
 - Export the card as a PNG.
 - Export the full draft results as CSV.
 
-Open: who can download the full CSV (admin only, or everyone).
+Decided: every member can download the CSV; it includes squares drafted in no group;
+the PNG is drawn on the server (`next/og`); the big screen pages through boards after
+the draft; the overview leads to the boards after the draft. See
+`.kiro/specs/board-export/`.
 
 From earlier features:
 - F10 built the board page and `BoardCard` (a 5x5 table, positions 0 to 24, center

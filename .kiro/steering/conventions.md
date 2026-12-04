@@ -154,6 +154,9 @@ say so in the spec and update this file.
 
 - Styles use tokens from `app/tokens.css` only: no hard-coded colors, font families
   or one-off sizes in component styles (a test enforces colors and fonts).
+  **Exception:** the board image (`components/boards/BoardImage.tsx`) is rendered by
+  `next/og`, which takes inline styles only. Its colours are copied from the dark
+  tokens into `IMAGE_COLORS`, and `boardImage.test.ts` checks they match.
 - Build screens from `components/ui/` and `components/shell/`. Add a variant to a
   shared component rather than styling around it.
 - Follow the layout rules and wireframes in `.kiro/specs/design-system/`: mobile
