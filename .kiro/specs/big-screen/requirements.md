@@ -46,6 +46,16 @@ full-screen group-wide feed is available for a shared display"), `conventions.md
   ellipsis. The pick card lives in the bottom strip, never over the page; with no card
   up, the strip shows the latest pick quietly. Boards are a square sized to the
   remaining height. Final grids show one line per pick.
+- **Size follows importance** (after F11 testing): named tokens (`--screen-meta`,
+  `-body`, `-title`, `-card`, `-name`, `-clock`, `-hero`). The player on the clock and
+  the countdown are the largest; in the one-group view they use `--screen-hero`.
+  History, labels and the feed are the smallest.
+- **Board squares fit first**: the board takes all the height under one controls row
+  (the Boards/Grids toggle sits in the header), squares are as large as possible, and
+  each square's text is sized from the square itself (`squareFont` in
+  `lib/boards/fit.ts`, in `cqmin`), so it always fits and grows with the screen.
+  Fitting matters more than being readable at a glance; round labels are not shown
+  on the big screen.
 
 ## User Stories And Acceptance Criteria
 ### R1. The screen

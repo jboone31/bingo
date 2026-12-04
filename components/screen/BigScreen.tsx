@@ -100,6 +100,25 @@ export function BigScreen({
         </div>
         <div className={styles.controls}>
           <Badge tone={status.tone}>{status.label}</Badge>
+          {complete ? (
+            <>
+              <Button
+                variant={finalView === "boards" ? "primary" : "secondary"}
+                aria-pressed={finalView === "boards"}
+                onClick={() => setFinalView("boards")}
+              >
+                Boards
+              </Button>
+              <Button
+                variant={finalView === "grids" ? "primary" : "secondary"}
+                aria-pressed={finalView === "grids"}
+                onClick={() => setFinalView("grids")}
+              >
+                Grids
+              </Button>
+              <Link href={`/leagues/${leagueId}/board`}>Boards are ready</Link>
+            </>
+          ) : null}
           {!single && !complete ? (
             <Select
               label="View"
@@ -143,23 +162,6 @@ export function BigScreen({
       <div className={styles.main}>
         {complete ? (
           <>
-            <div className={styles.controls}>
-              <Button
-                variant={finalView === "boards" ? "primary" : "secondary"}
-                aria-pressed={finalView === "boards"}
-                onClick={() => setFinalView("boards")}
-              >
-                Boards
-              </Button>
-              <Button
-                variant={finalView === "grids" ? "primary" : "secondary"}
-                aria-pressed={finalView === "grids"}
-                onClick={() => setFinalView("grids")}
-              >
-                Grids
-              </Button>
-              <Link href={`/leagues/${leagueId}/board`}>Boards are ready</Link>
-            </div>
             {finalView === "boards" ? (
               <ScreenBoards
                 leagueId={leagueId}

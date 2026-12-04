@@ -54,6 +54,7 @@ export function ScreenBoards({
   return (
     <section className={styles.complete} aria-label="Boards">
       <div className={styles.controls}>
+        <p className={styles.boardName}>{player.name}</p>
         <Button
           variant="secondary"
           onClick={() => step(-1)}
@@ -80,7 +81,6 @@ export function ScreenBoards({
           Auto
         </label>
       </div>
-      <p className={styles.onClock}>{player.name}</p>
       <div className={styles.fit}>
         {squares === undefined ? (
           <p className={styles.where}>Loading...</p>

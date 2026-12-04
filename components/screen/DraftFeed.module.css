@@ -45,12 +45,12 @@
 }
 
 .listLarge .item {
-  padding: var(--screen-1) 0;
+  padding: var(--screen-space-1) 0;
 }
 
 .listLarge .text {
   overflow: hidden;
-  font-size: var(--screen-2);
+  font-size: var(--screen-meta);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

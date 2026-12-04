@@ -160,8 +160,9 @@ say so in the spec and update this file.
 - Build screens from `components/ui/` and `components/shell/`. Add a variant to a
   shared component rather than styling around it.
 - The big screen never scrolls: it is one window tall (`100dvh`, `overflow: hidden`),
-  sized with the `--screen-*` tokens (window height), and cuts what does not fit
-  instead of scrolling. A test guards the stylesheet.
+  sized with the `--screen-*` tokens (window height, named by importance), and cuts
+  what does not fit instead of scrolling. A test guards the stylesheet. Board squares
+  size their text from the square (`squareFont`, `cqmin`) so it always fits.
 - Follow the layout rules and wireframes in `.kiro/specs/design-system/`: mobile
   first, 44px touch targets, dark forced on the draft room and big screen.
 - Show timestamps with `LocalTime` or `formatDateTime` so viewers see their own time

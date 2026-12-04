@@ -1,18 +1,20 @@
 /*
  * The big screen never scrolls: exactly one window tall, three rows (header, main,
- * strip), and sizes from the --screen-* tokens (the window height). What does not fit
- * is cut (lists drop their oldest lines, long text ends in an ellipsis).
+ * strip), sized with the --screen-* tokens (the window height). Size follows
+ * importance: the player on the clock and the countdown are the largest; history,
+ * labels and the feed the smallest. What does not fit is cut (lists drop their oldest
+ * lines, long lines end in an ellipsis).
  */
 .screen {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: var(--screen-2);
+  gap: var(--screen-space-2);
   height: 100dvh;
   overflow: hidden;
-  padding: var(--screen-2) var(--screen-3);
+  padding: var(--screen-space-2) var(--screen-space-3);
   background: var(--color-bg);
   color: var(--color-text);
-  font-size: var(--screen-2);
+  font-size: var(--screen-body);
 }
 
 .screenComplete {
@@ -37,7 +39,7 @@
   margin: 0;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: var(--screen-4);
+  font-size: var(--screen-title);
   line-height: 1.1;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -49,7 +51,7 @@
 .label {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--screen-2);
+  font-size: var(--screen-meta);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -59,6 +61,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .toggle {
@@ -71,7 +74,7 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: var(--screen-2);
+  gap: var(--screen-space-2);
   min-height: 0;
   overflow: hidden;
 }
@@ -79,9 +82,9 @@
 /* All groups: columns take what the feed leaves. */
 .allGroups {
   display: grid;
+  flex: 1;
   grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--screen-2);
-  height: 100%;
+  gap: var(--screen-space-2);
   min-height: 0;
 }
 
@@ -89,18 +92,18 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   grid-auto-rows: minmax(0, 1fr);
-  gap: var(--screen-2);
+  gap: var(--screen-space-2);
   min-height: 0;
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--screen-1);
+  gap: var(--screen-space-1);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: var(--screen-2);
+  padding: var(--screen-space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -109,25 +112,28 @@
 .groupName {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--screen-3);
+  font-size: var(--screen-title);
+  line-height: 1.1;
   text-transform: uppercase;
 }
 
+/* The player on the clock: the most prominent thing on the screen. */
 .onClock {
   margin: 0;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: var(--screen-4);
+  font-size: var(--screen-name);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .clock {
   margin: 0;
+  color: var(--color-accent-ink);
   font-family: var(--font-display);
-  font-size: var(--screen-5);
+  font-size: var(--screen-clock);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -138,13 +144,18 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--screen-1);
+  gap: var(--screen-space-1);
   min-height: 0;
-  margin: var(--screen-1) 0 0;
+  margin: var(--screen-space-1) 0 0;
   overflow: hidden;
   padding: 0;
   list-style: none;
-  font-size: var(--screen-2);
+  color: var(--color-muted);
+  font-size: var(--screen-meta);
+}
+
+.recent {
+  mask-image: linear-gradient(to bottom, black 80%, transparent);
 }
 
 .recent li {
@@ -155,33 +166,29 @@
 }
 
 .pickNo {
-  color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
 
-/* One group, full size (the wireframe). */
+/* One group, full size: the player and the clock dominate. */
 .groupFull {
   flex: 1;
-  padding: var(--screen-3);
+  padding: var(--screen-space-3);
 }
 
-.groupFull .onClock {
-  font-size: var(--screen-6);
-}
-
+.groupFull .onClock,
 .groupFull .clock {
-  font-size: var(--screen-6);
+  font-size: var(--screen-hero);
 }
 
 .groupFull .recent {
-  font-size: var(--screen-3);
+  font-size: var(--screen-body);
 }
 
 .feedPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--screen-1);
-  max-height: 24vh;
+  gap: var(--screen-space-1);
+  max-height: 22vh;
   min-height: 0;
   overflow: hidden;
 }
@@ -190,11 +197,11 @@
 .strip {
   display: flex;
   align-items: center;
-  gap: var(--screen-3);
-  height: 14vh;
+  gap: var(--screen-space-3);
+  height: 11vh;
   min-width: 0;
   overflow: hidden;
-  padding: 0 var(--screen-3);
+  padding: 0 var(--screen-space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -217,7 +224,7 @@
 .momentGroup {
   margin: 0;
   color: var(--color-accent-ink);
-  font-size: var(--screen-2);
+  font-size: var(--screen-meta);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -225,8 +232,7 @@
 .momentName {
   margin: 0;
   overflow: hidden;
-  font-family: var(--font-display);
-  font-size: var(--screen-3);
+  font-size: var(--screen-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -236,7 +242,7 @@
   margin: 0;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: var(--screen-4);
+  font-size: var(--screen-card);
   font-weight: 700;
   line-height: 1.15;
   -webkit-box-orient: vertical;
@@ -247,7 +253,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-muted);
-  font-size: var(--screen-3);
+  font-size: var(--screen-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -270,10 +276,19 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--screen-1);
-  height: 100%;
+  gap: var(--screen-space-1);
   min-height: 0;
   overflow: hidden;
+}
+
+.boardName {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--screen-title);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .fit {
@@ -284,12 +299,16 @@
   overflow: hidden;
 }
 
-/* The board: a square as tall as the space allows. */
+/*
+ * The board: a square as large as the space allows, squares as large as possible.
+ * Each square is a size container, so its text is sized from the square itself
+ * (`cqmin`, see squareFont): it always fits, and grows with the screen.
+ */
 .board {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: auto repeat(5, minmax(0, 1fr));
-  gap: var(--screen-1);
+  gap: var(--screen-space-1);
   height: 100%;
   max-width: 100%;
   aspect-ratio: 1;
@@ -298,20 +317,18 @@
 .letter {
   color: var(--color-accent-ink);
   font-family: var(--font-display);
-  font-size: var(--screen-4);
+  font-size: var(--screen-body);
   font-weight: 700;
   line-height: 1;
   text-align: center;
 }
 
 .cell {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  container-type: size;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: var(--screen-1);
+  padding: var(--screen-space-1);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -324,34 +341,10 @@
 }
 
 .cellText {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
+  /* Fallback where container units are not supported. */
+  font-size: var(--screen-meta);
+  font-size: calc(var(--fit) * 1cqmin);
   line-height: 1.15;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-}
-
-.lg {
-  font-size: var(--screen-3);
-  -webkit-line-clamp: 4;
-}
-
-.md {
-  font-size: var(--screen-2);
-  -webkit-line-clamp: 5;
-}
-
-.sm {
-  font-size: var(--screen-1);
-  -webkit-line-clamp: 7;
-}
-
-.cellRound {
-  flex-shrink: 0;
-  color: var(--color-muted);
-  font-size: var(--screen-1);
-}
-
-.center .cellRound {
-  color: var(--color-accent-ink);
+  overflow-wrap: break-word;
 }

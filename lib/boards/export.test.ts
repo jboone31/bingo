@@ -10,7 +10,13 @@ import {
   safeCell,
   type ResultsInput,
 } from "./export";
-import { imageText, textSize, truncate } from "./fit";
+import {
+  SQUARE_FONT_MAX,
+  imageText,
+  squareFont,
+  textSize,
+  truncate,
+} from "./fit";
 
 const base: ResultsInput = {
   groups: [
@@ -269,5 +275,50 @@ describe("imageText", () => {
       expect(size).toBeLessThanOrEqual(last);
       last = size;
     }
+  });
+});
+
+describe("squareFont", () => {
+  it("is smaller for longer text, and for a longer longest word", () => {
+    expect(squareFont("Rain")).toBe(SQUARE_FONT_MAX);
+    expect(squareFont("x ".repeat(20).trim())).toBeGreaterThan(
+      squareFont("x ".repeat(80).trim()),
+    );
+    expect(squareFont("Raffensperger sued")).toBeLessThan(
+      squareFont("Rain sued today"),
+    );
+    // 150 characters of normal words land around 8 cqmin.
+    const long = "word ".repeat(30).trim();
+    expect(squareFont(long)).toBeGreaterThan(7);
+    expect(squareFont(long)).toBeLessThan(10);
+  });
+
+  it("always fits by area and by the longest word, within the cap", () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.string({ minLength: 1, maxLength: 18 }), {
+          minLength: 1,
+          maxLength: 40,
+        }),
+        (words) => {
+          const text = words.join(" ");
+          const f = squareFont(text);
+          const chars = Array.from(text.trim()).length || 1;
+          const longest = Math.max(
+            1,
+            ...text.split(/\s+/).map((w) => Array.from(w).length),
+          );
+          expect(f).toBeGreaterThan(0);
+          expect(f).toBeLessThanOrEqual(SQUARE_FONT_MAX);
+          // Area: chars x (0.55 f wide x 1.15 f tall) within the square, with wrap slack.
+          expect(chars * 0.55 * f * 1.15 * f).toBeLessThanOrEqual(
+            100 * 100 * 0.8 + 1,
+          );
+          // The longest word on one line.
+          expect(longest * 0.58 * f).toBeLessThanOrEqual(100.5);
+        },
+      ),
+      { numRuns: 200 },
+    );
   });
 });
