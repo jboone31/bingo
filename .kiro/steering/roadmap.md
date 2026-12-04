@@ -42,7 +42,7 @@ written and features ship.
 | F8  | Draft room UI                   | F7             | Done        |
 | F9  | Live feed and big screen        | F7             | Done        |
 | F10 | Board generation                | F7             | Done        |
-| F11 | Board view and export           | F10            | Not started |
+| F11 | Board view and export           | F10            | Spec written |
 
 ## Status And Handoff
 
