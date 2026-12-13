@@ -75,7 +75,7 @@ describe("importCsv", () => {
 
   it("reports row problems with spreadsheet row numbers, and imports nothing", () => {
     const result = importCsv(
-      `text,submitter,category\nOk,Sam,A\n\n,Bob,B\n${"x".repeat(201)},Bob,B\nFine,${"s".repeat(61)},C`,
+      `text,submitter,category\nOk,Sam,A\n\n,Bob,B\n${"x".repeat(201)},Bob,B\nFine,${"s".repeat(121)},C`,
     );
     expect(result).toEqual({
       ok: false,
@@ -95,6 +95,12 @@ describe("importCsv", () => {
     });
     expect(rowsOf("text\nA,,")).toEqual([
       { text: "A", submitter: "", category: "" },
+    ]);
+  });
+
+  it("normalizes several submitters separated by semicolons", () => {
+    expect(rowsOf("text,submitter\nA,Sam;Alex ; sam")).toEqual([
+      { text: "A", submitter: "Sam; Alex", category: "" },
     ]);
   });
 

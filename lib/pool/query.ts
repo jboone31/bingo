@@ -1,3 +1,5 @@
+import { submitterKey } from "./submitters";
+
 /**
  * The pool's filter, sort and search state, read from URL parameters. Pure and
  * client-safe. Anything unknown or malformed falls back to a default; parsing never
@@ -7,6 +9,9 @@
  * `cat=c:sports` means that category, matched ignoring case. The `c:` prefix means a
  * real category name can never be mistaken for `none`, and a plain HTML form can
  * submit "All" as an empty value.
+ *
+ * `by=sam` keeps squares with that submitter among their names (whole name, ignoring
+ * case). Missing or empty means everyone.
  */
 export type CategoryFilter =
   { kind: "all" } | { kind: "none" } | { kind: "named"; key: string };
@@ -16,15 +21,19 @@ export type SortKey = (typeof SORT_KEYS)[number];
 
 export interface PoolQuery {
   readonly category: CategoryFilter;
+  /** One submitter name, lower case. Empty means everyone. */
+  readonly submitter: string;
   readonly q: string;
   readonly sort: SortKey;
 }
 
 export const SEARCH_MAX = 100;
 const CATEGORY_KEY_MAX = 40;
+const SUBMITTER_KEY_MAX = 120;
 
 export const DEFAULT_QUERY: PoolQuery = {
   category: { kind: "all" },
+  submitter: "",
   q: "",
   sort: "added",
 };
@@ -46,7 +55,7 @@ export function categoryKey(raw: string): string {
   return raw.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-/** Parse `cat`, `q` and `sort` from search params. Never throws. */
+/** Parse `cat`, `by`, `q` and `sort` from search params. Never throws. */
 export function parsePoolQuery(raw: RawParams): PoolQuery {
   const cat = first(raw.cat) ?? "";
   let category: CategoryFilter = { kind: "all" };
@@ -58,10 +67,13 @@ export function parsePoolQuery(raw: RawParams): PoolQuery {
       .join("");
     if (key !== "") category = { kind: "named", key };
   }
+  const submitter = [...submitterKey(first(raw.by) ?? "")]
+    .slice(0, SUBMITTER_KEY_MAX)
+    .join("");
   const q = [...(first(raw.q) ?? "").trim()].slice(0, SEARCH_MAX).join("");
   const sortRaw = first(raw.sort);
   const sort = SORT_KEYS.find((key) => key === sortRaw) ?? DEFAULT_QUERY.sort;
-  return { category, q, sort };
+  return { category, submitter, q, sort };
 }
 
 /** URL parameters for a query, omitting defaults so links stay short. */
@@ -74,6 +86,7 @@ export function poolQueryToParams(
   if (query.category.kind === "named") {
     params.set("cat", `c:${query.category.key}`);
   }
+  if (query.submitter !== "") params.set("by", query.submitter);
   if (query.q !== "") params.set("q", query.q);
   if (query.sort !== DEFAULT_QUERY.sort) params.set("sort", query.sort);
   if (page !== undefined && page > 1) params.set("page", String(page));
@@ -113,6 +126,7 @@ export function describeFilter(query: PoolQuery): string[] {
   if (query.category.kind === "named") {
     parts.push(`category: ${query.category.key}`);
   }
+  if (query.submitter !== "") parts.push(`submitter: ${query.submitter}`);
   if (query.q !== "") parts.push(`text contains "${query.q}"`);
   return parts;
 }

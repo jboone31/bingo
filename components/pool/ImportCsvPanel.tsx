@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import { newRequestId } from "@/lib/ids/requestId";
 import { csvErrorMessage, reasonMessage } from "@/lib/leagues/messages";
 import { CSV_TEMPLATE } from "@/lib/pool/importCsv";
+import { displaySubmitter } from "@/lib/pool/fields";
 import { MAX_CSV_BYTES } from "@/lib/pool/limits";
 import styles from "./Pool.module.css";
 
@@ -117,8 +118,9 @@ export function ImportCsvPanel({ leagueId }: { leagueId: string }) {
     <div className={styles.stack}>
       <p className={styles.muted}>
         Upload a CSV with a header row (<code>text</code>,{" "}
-        <code>submitter</code>, <code>category</code>). Rows are added to the
-        pool, including duplicates. If any row has a problem, nothing is
+        <code>submitter</code>, <code>category</code>). Separate several
+        submitters with a semicolon, like <code>Sam; Alex</code>. Rows are added
+        to the pool, including duplicates. If any row has a problem, nothing is
         imported.{" "}
         <a href={templateHref} download="pool-template.csv">
           Download template
@@ -173,7 +175,7 @@ export function ImportCsvPanel({ leagueId }: { leagueId: string }) {
                 {row.text}
                 <span className={styles.muted}>
                   {" "}
-                  — {row.submitter || "Unknown"},{" "}
+                  — {displaySubmitter(row.submitter)},{" "}
                   {row.category || "Uncategorized"}
                 </span>
               </li>

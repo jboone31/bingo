@@ -18,7 +18,7 @@ import {
   parsePoolQuery,
   poolQueryToParams,
 } from "@/lib/pool/query";
-import { getPoolPage, listCategories } from "@/lib/pool/read";
+import { getPoolPage, listCategories, listSubmitters } from "@/lib/pool/read";
 import { getQueuedIds } from "@/lib/queue/read";
 import styles from "./page.module.css";
 
@@ -47,9 +47,10 @@ export default async function PoolPage({
   const canEdit = me.role === "admin" && preDraft;
   const query = parsePoolQuery(raw);
   const basePath = `/leagues/${leagueId}/pool`;
-  const [pool, categories] = await Promise.all([
+  const [pool, categories, submitters] = await Promise.all([
     getPoolPage(leagueId, query, raw.page),
     listCategories(leagueId),
+    listSubmitters(leagueId),
   ]);
   // Queues can change until the draft is over (F7).
   const queueOpen = league.status !== "in_progress";
@@ -105,6 +106,7 @@ export default async function PoolPage({
                 basePath={basePath}
                 query={query}
                 categories={categories}
+                submitters={submitters}
               />
               {pool.total === 0 ? (
                 <EmptyState

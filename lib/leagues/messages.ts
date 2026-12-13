@@ -16,7 +16,7 @@ const MESSAGES: Record<string, string> = {
   confirmation_mismatch: "The name you typed does not match.",
   unauthenticated: "Please sign in again.",
   invalid_text: "Enter the square's text, 1 to 200 characters.",
-  invalid_submitter: "The submitter can be up to 60 characters.",
+  invalid_submitter: "The submitters can be up to 120 characters in all.",
   invalid_category: "The category can be up to 40 characters.",
   pool_full: "The pool is limited to 5,000 squares.",
   csv_too_large: "That file is too large. The limit is 1 MB.",
@@ -51,7 +51,7 @@ export function reasonMessage(reason: unknown): string {
 
 const CSV_REASONS: Record<string, string> = {
   invalid_text: "text must be 1 to 200 characters",
-  invalid_submitter: "submitter must be 60 characters or fewer",
+  invalid_submitter: "submitters must be 120 characters or fewer",
   invalid_category: "category must be 40 characters or fewer",
   unknown_column: "unknown column name",
   duplicate_column: "this column appears more than once",

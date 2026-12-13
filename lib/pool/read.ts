@@ -26,6 +26,12 @@ export interface PoolPage {
   readonly pageCount: number;
 }
 
+export interface SubmitterOption {
+  readonly key: string;
+  readonly label: string;
+  readonly count: number;
+}
+
 export interface CategoryOption {
   readonly key: string;
   readonly label: string;
@@ -47,6 +53,7 @@ function applyFilters<
   T extends {
     eq(column: string, value: string): T;
     ilike(column: string, pattern: string): T;
+    contains(column: string, value: string[]): T;
   },
 >(builder: T, query: PoolQuery): T {
   let next = builder;
@@ -54,6 +61,10 @@ function applyFilters<
     next = next.eq("category", "");
   } else if (query.category.kind === "named") {
     next = next.ilike("category", exactPattern(query.category.key));
+  }
+  if (query.submitter !== "") {
+    // `submitter_keys` holds each name in lower case: a whole-name match.
+    next = next.contains("submitter_keys", [query.submitter]);
   }
   if (query.q !== "") {
     next = next.ilike("text", searchPattern(query.q));
@@ -122,6 +133,23 @@ export async function listCategories(
   const supabase = await client();
   const { data } = await supabase
     .from("available_pool_categories")
+    .select("key, label, count")
+    .eq("league_id", leagueId)
+    .order("label", { ascending: true });
+  return (data ?? []).map((row) => ({
+    key: String(row.key),
+    label: String(row.label),
+    count: Number(row.count),
+  }));
+}
+
+/** Distinct submitter names (ignoring case) with counts, for the filter. */
+export async function listSubmitters(
+  leagueId: string,
+): Promise<SubmitterOption[]> {
+  const supabase = await client();
+  const { data } = await supabase
+    .from("available_pool_submitters")
     .select("key, label, count")
     .eq("league_id", leagueId)
     .order("label", { ascending: true });

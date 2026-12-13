@@ -1,4 +1,5 @@
 import { CATEGORY_MAX, SUBMITTER_MAX, TEXT_MAX } from "./limits";
+import { formatSubmitters, normalizeSubmitters } from "./submitters";
 
 /**
  * Submission field validation. Mirrors the checks on `submissions`. Pure.
@@ -27,7 +28,10 @@ export function parseText(input: unknown): FieldResult<"invalid_text"> {
 export function parseSubmitter(
   input: unknown,
 ): FieldResult<"invalid_submitter"> {
-  const value = clean(input ?? "", SUBMITTER_MAX, 0);
+  // Control characters are checked on the raw text, then names are normalized.
+  const raw = clean(input ?? "", Number.MAX_SAFE_INTEGER, 0);
+  const value =
+    raw === null ? null : clean(normalizeSubmitters(raw), SUBMITTER_MAX, 0);
   return value === null
     ? { ok: false, reason: "invalid_submitter" }
     : { ok: true, value };
@@ -45,5 +49,7 @@ export function parseCategory(input: unknown): FieldResult<"invalid_category"> {
     : { ok: true, value };
 }
 
-export const displaySubmitter = (value: string) => value || "Unknown";
+/** `Sam; Alex` reads as "Sam, Alex". Blank reads as "Unknown". */
+export const displaySubmitter = (value: string) =>
+  formatSubmitters(value) || "Unknown";
 export const displayCategory = (value: string) => value || "Uncategorized";

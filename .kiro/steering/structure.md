@@ -53,7 +53,7 @@ All API routes use the Node.js runtime and are built on `lib/api`. Pages sit und
   `leagues/[leagueId]` (layout, overview, `settings`).
 - **Pool**: `app/api/leagues/[leagueId]/submissions/` (add, clear), `.../import` (CSV,
   with a dry run), `.../[submissionId]` (edit, delete). Page: `leagues/[leagueId]/pool`,
-  which reads `?cat=&q=&sort=&page=` (`cat` is `c:<name>` or `none`).
+  which reads `?cat=&by=&q=&sort=&page=` (`cat` is `c:<name>` or `none`).
 - **Queue**: `app/api/leagues/[leagueId]/queue/` (add, reorder) and
   `.../queue/[submissionId]` (remove). Page: `leagues/[leagueId]/queue`.
 - **Draft**: `app/api/leagues/[leagueId]/draft/pick`, `.../draft/settle` (nudge) and
@@ -109,7 +109,7 @@ property-tested in isolation. Current modules:
   `demoSquares.ts` through the pool's CSV import; `next.config.ts` traces it into the
   seed route.
 - `pool/`: pool rules and validation (pure: fields, CSV parse and import, paging,
-  filter/sort/search parsing in `query.ts`), SQL (`queries.ts`) and RLS reads
+  filter/sort/search/submitter parsing in `query.ts`, `submitters.ts` for `Sam; Alex`), SQL (`queries.ts`) and RLS reads
   (`read.ts`).
 - `queue/`: queue rules, ordering helpers and the order saver (pure), SQL
   (`queries.ts`) and RLS reads (`read.ts`).
@@ -178,12 +178,13 @@ Factories for the Supabase client in each runtime: `client.ts` (browser),
 ### `supabase/migrations/`
 
 Numbered SQL files (`NNNN_name.sql`), each wrapped in its own `begin; ... commit;`.
-Applied in order by `npm run db:migrate`. All fourteen below are applied to the live project.
+Applied in order by `npm run db:migrate`. All fifteen below are applied to the live project.
 
 | File | Adds |
 | --- | --- |
 | `0001_extensions` | `pg_cron` (enabled; the timer backstop will use it) |
 | `0002_profiles` | `profiles`, the sign-up trigger, backfill |
+| `0015_submitters` | `submissions.submitter_keys` (generated, GIN), submitter limit 120, `available_submissions` replaced, `pool_submitters` and `available_pool_submitters` views |
 | `0003_profiles_grants` | select grant on `profiles` |
 | `0004_leagues` | `leagues`, `league_members`, `is_league_member`, `shares_league_with`, status and member guards |
 | `0005_seed_tag` | `leagues.seed_scenario` (dev tools) |

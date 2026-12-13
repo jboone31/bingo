@@ -51,7 +51,7 @@ describe("PATCH submission", () => {
     ["no fields", {}, "invalid_body"],
     ["unknown key", { text: "A", seq: 1 }, "invalid_body"],
     ["blank text", { text: " " }, "invalid_text"],
-    ["long submitter", { submitter: "s".repeat(61) }, "invalid_submitter"],
+    ["long submitter", { submitter: "s".repeat(121) }, "invalid_submitter"],
     ["long category", { category: "c".repeat(41) }, "invalid_category"],
   ])("400 for %s", async (_label, body, reason) => {
     const res = await patch(body);

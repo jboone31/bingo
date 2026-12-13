@@ -10,12 +10,17 @@ const categories = [
   { key: "", label: "", count: 3 },
 ];
 
+const submitters = [
+  { key: "alex", label: "Alex", count: 2 },
+  { key: "sam", label: "Sam", count: 5 },
+];
 const show = (query = DEFAULT_QUERY) =>
   render(
     <PoolFilterBar
       basePath="/leagues/L1/pool"
       query={query}
       categories={categories}
+      submitters={submitters}
     />,
   );
 
@@ -47,6 +52,7 @@ describe("PoolFilterBar", () => {
   it("reflects the current query in each field", () => {
     show({
       category: { kind: "named", key: "sports" },
+      submitter: "sam",
       q: "cup",
       sort: "text",
     });
@@ -62,7 +68,12 @@ describe("PoolFilterBar", () => {
   });
 
   it("selects Uncategorized for the none filter", () => {
-    show({ category: { kind: "none" }, q: "", sort: "added" });
+    show({
+      category: { kind: "none" },
+      submitter: "",
+      q: "",
+      sort: "added",
+    });
     expect(screen.getByRole("combobox", { name: "Category" })).toHaveValue(
       "none",
     );
@@ -72,7 +83,12 @@ describe("PoolFilterBar", () => {
     const { unmount } = show();
     expect(screen.queryByRole("link", { name: "Clear" })).toBeNull();
     unmount();
-    show({ category: { kind: "all" }, q: "x", sort: "added" });
+    show({
+      category: { kind: "all" },
+      submitter: "",
+      q: "x",
+      sort: "added",
+    });
     expect(screen.getByRole("link", { name: "Clear" })).toHaveAttribute(
       "href",
       "/leagues/L1/pool",
@@ -85,8 +101,35 @@ describe("PoolFilterBar", () => {
         basePath="/p"
         query={DEFAULT_QUERY}
         categories={[{ key: "sports", label: "Sports", count: 1 }]}
+        submitters={[]}
       />,
     );
     expect(screen.queryByRole("option", { name: /Uncategorized/ })).toBeNull();
+  });
+  it("lists submitters with counts and reflects the chosen one", () => {
+    show({ ...DEFAULT_QUERY, submitter: "sam" });
+    const select = screen.getByRole("combobox", { name: "Submitter" });
+    expect(select).toHaveAttribute("name", "by");
+    expect(select).toHaveValue("sam");
+    const options = Array.from(select.querySelectorAll("option")).map((o) => [
+      o.value,
+      o.textContent,
+    ]);
+    expect(options).toEqual([
+      ["", "All submitters"],
+      ["alex", "Alex (2)"],
+      ["sam", "Sam (5)"],
+    ]);
+  });
+  it("hides the submitter filter when no square has a submitter", () => {
+    render(
+      <PoolFilterBar
+        basePath="/p"
+        query={DEFAULT_QUERY}
+        categories={categories}
+        submitters={[]}
+      />,
+    );
+    expect(screen.queryByRole("combobox", { name: "Submitter" })).toBeNull();
   });
 });

@@ -13,11 +13,11 @@ import {
   parsePoolQuery,
   type PoolQuery,
 } from "@/lib/pool/query";
-import type { CategoryOption } from "@/lib/pool/read";
+import type { CategoryOption, SubmitterOption } from "@/lib/pool/read";
 import styles from "./PoolFilterBar.module.css";
 
 /**
- * Category, search and sort for the pool. A plain GET form, so it works without
+ * Category, submitter, search and sort for the pool. A plain GET form, so it works without
  * client JavaScript and every result has a shareable URL. Submitting starts on page 1.
  * Takes its own `basePath`, so the draft room can reuse it. With `onApply` (the draft
  * room), the form filters in place instead of navigating.
@@ -26,11 +26,13 @@ export function PoolFilterBar({
   basePath,
   query,
   categories,
+  submitters,
   onApply,
 }: {
   basePath: string;
   query: PoolQuery;
   categories: readonly CategoryOption[];
+  submitters: readonly SubmitterOption[];
   onApply?: (query: PoolQuery) => void;
 }) {
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -40,6 +42,7 @@ export function PoolFilterBar({
     onApply(
       parsePoolQuery({
         cat: String(data.get("cat") ?? ""),
+        by: String(data.get("by") ?? ""),
         q: String(data.get("q") ?? ""),
         sort: String(data.get("sort") ?? ""),
       }),
@@ -47,11 +50,12 @@ export function PoolFilterBar({
   }
   const uncategorized = categories.find((c) => c.key === "");
   const named = categories.filter((c) => c.key !== "");
+  const showSubmitters = submitters.length > 0 || query.submitter !== "";
   return (
     <form
       method="get"
       action={basePath}
-      className={styles.bar}
+      className={`${styles.bar} ${showSubmitters ? styles.withSubmitter : ""}`}
       onSubmit={submit}
       // Remount on a local clear so the fields show the defaults again.
       key={onApply ? JSON.stringify(query) : undefined}
@@ -76,6 +80,25 @@ export function PoolFilterBar({
             : []),
         ]}
       />
+      {showSubmitters ? (
+        <Select
+          label="Submitter"
+          name="by"
+          defaultValue={query.submitter}
+          options={[
+            { value: "", label: "All submitters" },
+            ...submitters.map((s) => ({
+              value: s.key,
+              label: `${s.label} (${s.count})`,
+            })),
+            // A name in the URL that no square has any more still shows as chosen.
+            ...(query.submitter !== "" &&
+            !submitters.some((s) => s.key === query.submitter)
+              ? [{ value: query.submitter, label: query.submitter }]
+              : []),
+          ]}
+        />
+      ) : null}
       <TextField
         label="Search"
         name="q"

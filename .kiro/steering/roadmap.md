@@ -181,6 +181,10 @@ removed cleanly.
 Decided: submitter names are always visible to players, so no column hiding is
 needed in the pool read path.
 
+Decided (after F11): a square can have several submitters, separated by `;` in the
+same field, with a Submitter filter (`by`) in the pool and the draft room. See
+`.kiro/specs/submitters/`.
+
 Decided: duplicates are allowed and every submission has a unique row id. A re-upload
 appends. Uploads are all or nothing and safe to repeat. The admin can edit and delete
 single rows, or clear the pool. See `.kiro/specs/pool/`.

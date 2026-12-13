@@ -94,6 +94,26 @@ describe("parsePoolQuery", () => {
   });
 });
 
+describe("submitter filter", () => {
+  it("reads by, ignoring case and spacing, and writes it back", () => {
+    const query = parsePoolQuery({ by: "  Sam   Jones " });
+    expect(query.submitter).toBe("sam jones");
+    expect(poolQueryToParams(query).toString()).toBe("by=sam+jones");
+  });
+
+  it("defaults to everyone for a missing, empty or repeated value", () => {
+    expect(parsePoolQuery({}).submitter).toBe("");
+    expect(parsePoolQuery({ by: "   " }).submitter).toBe("");
+    expect(parsePoolQuery({ by: ["Sam", "Alex"] }).submitter).toBe("sam");
+  });
+
+  it("caps a very long value", () => {
+    expect([...parsePoolQuery({ by: "a".repeat(500) }).submitter]).toHaveLength(
+      120,
+    );
+  });
+});
+
 describe("poolQueryToParams", () => {
   it("omits defaults", () => {
     expect(poolQueryToParams(DEFAULT_QUERY).toString()).toBe("");
@@ -102,7 +122,7 @@ describe("poolQueryToParams", () => {
 
   it("writes uncategorized as cat=none and adds the page after 1", () => {
     const params = poolQueryToParams(
-      { category: { kind: "none" }, q: "", sort: "text" },
+      { category: { kind: "none" }, submitter: "", q: "", sort: "text" },
       3,
     );
     expect(params.toString()).toBe("cat=none&sort=text&page=3");
@@ -177,7 +197,16 @@ describe("describeFilter", () => {
   it("lists active filters only", () => {
     expect(describeFilter(DEFAULT_QUERY)).toEqual([]);
     expect(
-      describeFilter({ category: { kind: "none" }, q: "cup", sort: "text" }),
-    ).toEqual(["category: Uncategorized", 'text contains "cup"']);
+      describeFilter({
+        category: { kind: "none" },
+        submitter: "sam",
+        q: "cup",
+        sort: "text",
+      }),
+    ).toEqual([
+      "category: Uncategorized",
+      "submitter: sam",
+      'text contains "cup"',
+    ]);
   });
 });

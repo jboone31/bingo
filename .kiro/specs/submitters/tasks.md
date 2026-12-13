@@ -1,0 +1,24 @@
+# Multiple Submitters: Tasks
+
+- [x] 1. Pure logic (1.1 to 1.4, 2.1)
+  - [x] 1.1 `lib/pool/submitters.ts` and its tests (examples and fast-check)
+  - [x] 1.2 `parseSubmitter` normalizes; `SUBMITTER_MAX` 120; `displaySubmitter`
+  - [x] 1.3 CSV import test: normalized preview
+- [x] 2. Migration 0015 and integration test (3.1, 3.5, 1.4)
+  - [x] 2.1 `0015_submitters.sql`; `npm run db:migrate -- --dry-run`, then apply
+  - [x] 2.2 `test/integration/submitters.integration.test.ts`
+- [x] 3. Server filter (3.2, 3.3, 3.6)
+  - [x] 3.1 `by` in `query.ts` and tests
+  - [x] 3.2 `applyFilters` and `listSubmitters` in `read.ts`
+- [x] 4. Draft room filter (3.4)
+  - [x] 4.1 `filterPool` and `poolSubmitters` in `lib/draftRoom/filter.ts`, tests
+- [x] 5. UI (2.1, 3.1, 1.1, 1.2)
+  - [x] 5.1 `PoolFilterBar`, pool page, `RoomPool`
+  - [x] 5.2 Form and CSV hint text, template CSV
+- [x] 6. Dev data and docs
+  - [x] 6.1 A few multi-submitter rows in `demo_squares.csv`
+  - [x] 6.2 Update `structure.md`, `roadmap.md`, the pool spec
+  - [x] 6.3 typecheck, lint, format:check, test, build
+- [ ] 7. Manual checks (user)
+  - [ ] 7.1 Add `Sam; Alex` in the form and in a CSV; the pool shows "by Sam, Alex"
+  - [ ] 7.2 Filter by Sam on the pool page and in the draft room (laptop, phone 360px)

@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   listMembers: vi.fn(),
   getPoolPage: vi.fn(),
   listCategories: vi.fn(),
+  listSubmitters: vi.fn(),
   getQueuedIds: vi.fn(),
 }));
 vi.mock("@/lib/auth/session", () => ({ getSessionUser: m.getSessionUser }));
@@ -18,6 +19,7 @@ vi.mock("@/lib/leagues/read", () => ({
 vi.mock("@/lib/pool/read", () => ({
   getPoolPage: m.getPoolPage,
   listCategories: m.listCategories,
+  listSubmitters: m.listSubmitters,
 }));
 vi.mock("@/lib/queue/read", () => ({ getQueuedIds: m.getQueuedIds }));
 vi.mock("next/navigation", () => ({
@@ -69,6 +71,7 @@ beforeEach(() => {
     { key: "sports", label: "Sports", count: 1 },
     { key: "", label: "", count: 1 },
   ]);
+  m.listSubmitters.mockReset().mockResolvedValue([]);
   m.getQueuedIds.mockReset().mockResolvedValue(new Set(["S1"]));
 });
 
@@ -150,7 +153,12 @@ describe("pool page", () => {
     await show({ cat: "c:sports", q: "cup", sort: "text", page: "2" });
     expect(m.getPoolPage).toHaveBeenCalledWith(
       "L1",
-      { category: { kind: "named", key: "sports" }, q: "cup", sort: "text" },
+      {
+        category: { kind: "named", key: "sports" },
+        submitter: "",
+        q: "cup",
+        sort: "text",
+      },
       "2",
     );
   });

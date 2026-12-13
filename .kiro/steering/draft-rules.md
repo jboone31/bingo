@@ -28,7 +28,9 @@ for behavior. Specs refine them but should not contradict them. Items marked
 
 - Only the admin adds, edits, removes, or recategorizes submissions, and only
   before the draft starts.
-- Each submission has text, a submitter (free text set by the admin), and a category.
+- Each submission has text, submitters (free text set by the admin; several names are
+  separated by semicolons, stored as `Sam; Alex`, 120 characters in all), and a
+  category. Players can filter the pool by one submitter name (a whole name).
 - The admin can bulk-load by CSV (columns: submission text, submitter, category) or
   add one at a time. A league can be created with an empty pool.
 - Submitter names are always visible to players.

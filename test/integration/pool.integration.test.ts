@@ -112,7 +112,7 @@ describe.skipIf(!hasDb)("pool", { timeout: 60_000 }, () => {
         sql`insert into public.submissions (league_id, text) values (${l}, '')`,
       ).rejects.toThrow();
       await expect(
-        sql`insert into public.submissions (league_id, text, submitter) values (${l}, 'ok', ${"s".repeat(61)})`,
+        sql`insert into public.submissions (league_id, text, submitter) values (${l}, 'ok', ${"s".repeat(121)})`,
       ).rejects.toThrow();
       await expect(
         sql`insert into public.submissions (league_id, text, category) values (${l}, 'ok', ${"c".repeat(41)})`,

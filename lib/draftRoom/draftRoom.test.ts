@@ -4,7 +4,7 @@ import { onClock, settle, type ModelLeague } from "@/lib/draft/engine";
 import type { LeagueEvent } from "@/lib/events/types";
 import { DEFAULT_QUERY, type PoolQuery } from "@/lib/pool/query";
 import { formatClock, isUrgent, titleFor, URGENT_MS } from "./alert";
-import { filterPool, poolCategories } from "./filter";
+import { filterPool, poolCategories, poolSubmitters } from "./filter";
 import { applyEvents } from "./reduce";
 import {
   availablePool,
@@ -376,6 +376,11 @@ function reference(
           ? row.category === ""
           : norm(row.category) === q.category.key,
     )
+    .filter(
+      ({ row }) =>
+        q.submitter === "" ||
+        row.submitter.split(";").map(norm).includes(q.submitter),
+    )
     .filter(({ row }) => row.text.toLowerCase().indexOf(term) !== -1);
   if (q.sort !== "added") {
     const key = q.sort;
@@ -391,7 +396,15 @@ function reference(
 describe("filterPool", () => {
   const arbRow = fc.record({
     text: fc.string({ maxLength: 12 }),
-    submitter: fc.constantFrom("", "Sam", "sam", "Ada"),
+    submitter: fc.constantFrom(
+      "",
+      "Sam",
+      "sam",
+      "Ada",
+      "Sam; Ada",
+      "Ada;  sam ; Bo",
+      "Samantha",
+    ),
     category: fc.constantFrom(
       "",
       "Sports",
@@ -409,6 +422,7 @@ describe("filterPool", () => {
         .constantFrom("sports", "pop culture", "misc.")
         .map((key) => ({ kind: "named" as const, key })),
     ),
+    submitter: fc.constantFrom("", "", "sam", "ada", "bo", "sa"),
     q: fc.oneof(
       fc.constant(""),
       fc.constantFrom("%", "_", "a*", "S", "\\"),
@@ -424,6 +438,25 @@ describe("filterPool", () => {
       }),
       { numRuns: 300 },
     );
+  });
+
+  it("matches a whole submitter name, alone or among several", () => {
+    const rows = [
+      { text: "a", submitter: "Sam", category: "" },
+      { text: "b", submitter: "Alex; sam", category: "" },
+      { text: "c", submitter: "Samantha", category: "" },
+      { text: "d", submitter: "", category: "" },
+    ];
+    expect(
+      filterPool(rows, { ...DEFAULT_QUERY, submitter: "sam" }).map(
+        (r) => r.text,
+      ),
+    ).toEqual(["a", "b"]);
+    expect(poolSubmitters(rows)).toEqual([
+      { key: "alex", label: "Alex", count: 1 },
+      { key: "sam", label: "Sam", count: 2 },
+      { key: "samantha", label: "Samantha", count: 1 },
+    ]);
   });
 
   it("treats % and _ literally and drops *", () => {

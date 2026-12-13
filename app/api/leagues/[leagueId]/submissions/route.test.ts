@@ -61,7 +61,7 @@ describe("POST /api/leagues/[leagueId]/submissions", () => {
     ["blank text", { ...good, text: " " }, "invalid_text"],
     [
       "long submitter",
-      { ...good, submitter: "s".repeat(61) },
+      { ...good, submitter: "s".repeat(121) },
       "invalid_submitter",
     ],
     [

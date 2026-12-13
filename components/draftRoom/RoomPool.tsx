@@ -5,7 +5,11 @@ import { SubmissionList } from "@/components/pool/SubmissionList";
 import { QueueToggle } from "@/components/queue/QueueToggle";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { filterPool, poolCategories } from "@/lib/draftRoom/filter";
+import {
+  filterPool,
+  poolCategories,
+  poolSubmitters,
+} from "@/lib/draftRoom/filter";
 import {
   availablePool,
   describeTaken,
@@ -55,6 +59,7 @@ export function RoomPool({
       ? [...named, { key: "", label: "Uncategorized", count: blank }]
       : named;
   }, [base]);
+  const submitters = useMemo(() => poolSubmitters(base), [base]);
   const queued = useMemo(() => new Set(state.queue), [state.queue]);
 
   function apply(next: PoolQuery) {
@@ -68,6 +73,7 @@ export function RoomPool({
         basePath="#"
         query={query}
         categories={categories}
+        submitters={submitters}
         onApply={apply}
       />
       <label className={styles.checkbox}>

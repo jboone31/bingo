@@ -49,14 +49,42 @@ describe("parseSubmitter", () => {
     expect(parseSubmitter(null)).toEqual({ ok: true, value: "" });
   });
 
-  it("limits to 60 and rejects control characters and non-strings", () => {
-    expect(parseSubmitter("a".repeat(60)).ok).toBe(true);
-    expect(parseSubmitter("a".repeat(61)).ok).toBe(false);
+  it("limits to 120 and rejects control characters and non-strings", () => {
+    expect(parseSubmitter("a".repeat(120)).ok).toBe(true);
+    expect(parseSubmitter("a".repeat(121)).ok).toBe(false);
     expect(parseSubmitter("a\tb").ok).toBe(false);
     expect(parseSubmitter(5)).toEqual({
       ok: false,
       reason: "invalid_submitter",
     });
+  });
+});
+
+describe("parseSubmitter with several names", () => {
+  it("normalizes names separated by semicolons", () => {
+    expect(parseSubmitter("Sam;Alex ; sam")).toEqual({
+      ok: true,
+      value: "Sam; Alex",
+    });
+    expect(parseSubmitter(" ; ;; ")).toEqual({ ok: true, value: "" });
+  });
+
+  it("measures the limit after normalizing", () => {
+    const name = "a".repeat(59);
+    expect(parseSubmitter(`${name} ;  ; ${"b".repeat(59)}`)).toMatchObject({
+      ok: true,
+    });
+    expect(parseSubmitter(`${name}; ${"b".repeat(60)}`).ok).toBe(false);
+  });
+
+  it("is idempotent", () => {
+    fc.assert(
+      fc.property(fc.string(), (raw) => {
+        const first = parseSubmitter(raw);
+        if (first.ok) expect(parseSubmitter(first.value)).toEqual(first);
+      }),
+      { numRuns: 300 },
+    );
   });
 });
 

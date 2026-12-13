@@ -86,6 +86,7 @@ export function SubmissionActions({
           />
           <TextField
             label="Submitter"
+            hint="Several people? Separate names with a semicolon: Sam; Alex"
             value={submitter}
             onChange={(e) => setSubmitter(e.target.value)}
             error={errors.submitter}

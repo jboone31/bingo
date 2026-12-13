@@ -15,4 +15,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     align-items: end;
   }
+  .bar.withSubmitter {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
 }
