@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { turnState } from "@/lib/draftRoom/select";
 import type { RoomSnapshot, RoomSquare } from "@/lib/draftRoom/types";
 import { DraftFeed } from "@/components/screen/DraftFeed";
@@ -10,9 +10,16 @@ import styles from "./DraftRoom.module.css";
 import { RoomPicks } from "./RoomPicks";
 import { RoomPool } from "./RoomPool";
 import { RoomQueue } from "./RoomQueue";
+import {
+  DEFAULT_TAB,
+  readTab,
+  saveTab,
+  subscribeTab,
+  type RoomTab,
+} from "./roomTab";
 import { useRoom } from "./useRoom";
 
-type Tab = "pool" | "queue" | "picks" | "feed";
+type Tab = RoomTab;
 const TABS: { id: Tab; label: string }[] = [
   { id: "pool", label: "Pool" },
   { id: "queue", label: "Queue" },
@@ -21,8 +28,9 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 /**
- * The draft room: the banner, then the pool beside the queue and picks. On phones the
- * three are tabs under the banner. Everything updates from live events.
+ * The draft room: the banner, then one tab at a time (Pool, Queue, Picks, Feed), each
+ * using the full width. The open tab is remembered in the browser. Everything updates
+ * from live events.
  */
 export function DraftRoom({
   leagueId,
@@ -37,7 +45,7 @@ export function DraftRoom({
     leagueId,
     initial,
   );
-  const [tab, setTab] = useState<Tab>("pool");
+  const tab = useSyncExternalStore(subscribeTab, readTab, () => DEFAULT_TAB);
   const [confirming, setConfirming] = useState<RoomSquare | null>(null);
   const turn = turnState(state, viewerId);
   const canDraft = turn === "yours";
@@ -85,7 +93,7 @@ export function DraftRoom({
               aria-selected={tab === t.id}
               aria-controls={`panel-${t.id}`}
               className={styles.tab}
-              onClick={() => setTab(t.id)}
+              onClick={() => saveTab(t.id)}
             >
               {label(t.id)}
             </button>

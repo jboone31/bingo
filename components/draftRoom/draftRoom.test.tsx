@@ -519,3 +519,40 @@ describe("picks", () => {
     expect(screen.getByRole("table")).toHaveTextContent("Ada");
   });
 });
+describe("room tabs", () => {
+  beforeEach(() => window.localStorage.clear());
+  const panel = (id: string) => document.getElementById(`panel-${id}`)!;
+  it("opens on Pool and shows one panel at a time", async () => {
+    show();
+    expect(screen.getByRole("tab", { name: "Pool" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(panel("pool")).toHaveAttribute("data-active", "true");
+    expect(panel("queue")).toHaveAttribute("data-active", "false");
+    await userEvent.click(screen.getByRole("tab", { name: /^Queue/ }));
+    expect(panel("queue")).toHaveAttribute("data-active", "true");
+    expect(panel("pool")).toHaveAttribute("data-active", "false");
+  });
+  it("remembers the open tab after a reload", async () => {
+    const first = show();
+    await userEvent.click(screen.getByRole("tab", { name: "Picks" }));
+    first.unmount();
+    show();
+    expect(screen.getByRole("tab", { name: "Picks" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(panel("picks")).toHaveAttribute("data-active", "true");
+  });
+  it("ignores a saved value that is not a tab", () => {
+    window.localStorage.setItem("bingo.draftRoom.tab", "bogus");
+    show();
+    expect(panel("pool")).toHaveAttribute("data-active", "true");
+  });
+  it("uses tabs at every width: no wide layout hides them", () => {
+    const css = readFileSync(join(__dirname, "DraftRoom.module.css"), "utf8");
+    expect(css).not.toMatch(/min-width:\s*960px/);
+    expect(css).not.toMatch(/grid-template-columns:\s*3fr/);
+  });
+});

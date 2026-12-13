@@ -161,7 +161,9 @@ Shared React components.
   `useWakeLock`)
   and `DraftFeed` (the draft room's Feed tab too), with `loadDraftEvents` (RLS reads).
 - `draftRoom/`: the draft room (`DraftRoom`, `DraftBanner`, `RoomPool`, `RoomQueue`,
-  `RoomPicks`, `GroupGrid`, `DraftConfirm`, `useRoom`, `sound.ts`).
+  `RoomPicks`, `GroupGrid`, `DraftConfirm`, `useRoom`, `sound.ts`, `roomTab.ts`).
+  Pool, Queue, Picks and Feed are tabs at every width, full width, the open one
+  remembered in `localStorage`.
 - `realtime/`: the Supabase event source, `useLeagueEvents`, and
   `ServerClockProvider` (`useServerNow`), mounted in the signed-in layout.
 - `leagues/`: league screens' components (cards, forms, member list, invite panel,

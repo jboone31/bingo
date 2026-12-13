@@ -183,7 +183,7 @@
   }
 }
 
-/* Tabs and columns --------------------------------------------------------- */
+/* Tabs and panels ---------------------------------------------------------- */
 
 .tabs {
   display: flex;
@@ -231,25 +231,13 @@
   font-size: var(--text-lg);
 }
 
-/* Phones: one tab at a time. */
-@media (max-width: 959px) {
-  .panel[data-active="false"] {
-    display: none;
-  }
-  .panelTitle {
-    display: none;
-  }
+/* One tab at a time, at every width; the tab itself names the panel. */
+.panel[data-active="false"] {
+  display: none;
 }
 
-/* Wide: pool beside the queue and picks, no tabs. */
-@media (min-width: 960px) {
-  .tabs {
-    display: none;
-  }
-  .columns {
-    grid-template-columns: 3fr 2fr;
-    align-items: start;
-  }
+.panelTitle {
+  display: none;
 }
 
 /* Lists, grid, misc ---------------------------------------------------------- */
