@@ -129,6 +129,7 @@ property-tested in isolation. Current modules:
 - `screen/`: the big screen and feed (pure): `feed.ts` (`draftFeed`), `moments.ts`
   (the pick-card queue), `view.ts` (`?group=`).
 - `draftRoom/`: the draft room's state. Pure: `types.ts`, `reduce.ts` (`applyEvents`),
+  `picks.ts` (the Picks tab's choices and views),
   `select.ts` (turn, available pool, where taken, grid), `filter.ts` (the pool rules in
   the browser), `alert.ts` (title, urgency). Server: `snapshot.ts`
   (`readRoomSnapshot`).
@@ -161,7 +162,8 @@ Shared React components.
   `useWakeLock`)
   and `DraftFeed` (the draft room's Feed tab too), with `loadDraftEvents` (RLS reads).
 - `draftRoom/`: the draft room (`DraftRoom`, `DraftBanner`, `RoomPool`, `RoomQueue`,
-  `RoomPicks`, `GroupGrid`, `DraftConfirm`, `useRoom`, `sound.ts`, `roomTab.ts`).
+  `RoomPicks` (per-player or per-group dropdown), `GroupGrid`, `GroupRounds`,
+  `DraftConfirm`, `useRoom`, `sound.ts`, `roomTab.ts`).
   Pool, Queue, Picks and Feed are tabs at every width, full width, the open one
   remembered in `localStorage`.
 - `realtime/`: the Supabase event source, `useLeagueEvents`, and

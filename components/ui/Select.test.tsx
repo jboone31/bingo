@@ -21,4 +21,27 @@ describe("Select", () => {
     await userEvent.selectOptions(select, "b");
     expect(select).toHaveValue("b");
   });
+
+  it("draws grouped options under divider headings", async () => {
+    render(
+      <Select
+        label="Show"
+        options={[
+          { value: "me", label: "You" },
+          {
+            label: "Group 2",
+            options: [
+              { value: "g:2", label: "Everyone" },
+              { value: "p:2:ada", label: "Ada" },
+            ],
+          },
+        ]}
+      />,
+    );
+    const groups = screen.getAllByRole("group");
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toHaveAccessibleName("Group 2");
+    await userEvent.selectOptions(screen.getByLabelText("Show"), "p:2:ada");
+    expect(screen.getByLabelText("Show")).toHaveValue("p:2:ada");
+  });
 });

@@ -481,7 +481,7 @@ describe("live updates", () => {
 });
 
 describe("picks", () => {
-  it("lists my picks and fills the group grid", async () => {
+  const midDraft = () => {
     const state = snapshot();
     const groups = [
       {
@@ -506,16 +506,60 @@ describe("picks", () => {
       },
       state.groups[1],
     ];
-    show({ ...state, groups });
-    const mine = screen.getByRole("region", { name: "My picks" });
+    return { ...state, groups };
+  };
+  const picker = () => screen.getByLabelText("Show picks of");
+  it("opens on your own picks, with no table", () => {
+    show(midDraft());
+    const mine = screen.getByRole("region", { name: "Your picks" });
+    expect(within(mine).getByText("Your picks (1 of 25)")).toBeInTheDocument();
     expect(within(mine).getByText("Round 1: Square 4")).toBeInTheDocument();
-    const table = screen.getByRole("table");
-    const rows = within(table).getAllByRole("row");
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(picker()).toHaveValue("me");
+  });
+  it("lists you first, then your group, then the others under dividers", () => {
+    show(midDraft());
+    const groups = Array.from(picker().querySelectorAll("optgroup")).map(
+      (g) => [
+        g.label,
+        Array.from(g.querySelectorAll("option")).map((o) => o.textContent),
+      ],
+    );
+    expect(groups).toEqual([
+      ["Group 1 (yours)", ["Everyone", "Sam"]],
+      ["Group 2", ["Everyone", "Ada", "Bo"]],
+    ]);
+    expect((picker().firstElementChild as HTMLOptionElement).textContent).toBe(
+      "You",
+    );
+  });
+  it("shows another player's picks and whose turn it is", async () => {
+    show(midDraft());
+    await userEvent.selectOptions(picker(), "p:1:sam");
+    const sam = screen.getByRole("region", { name: "Sam's picks" });
+    expect(within(sam).getByText("Sam's picks (1 of 25)")).toBeInTheDocument();
+    expect(within(sam).getByText("Round 1: Square 5")).toBeInTheDocument();
+    expect(within(sam).getByText("Round 2: On the clock")).toBeInTheDocument();
+  });
+  it("says so when a player has not picked yet", async () => {
+    show(midDraft());
+    await userEvent.selectOptions(picker(), "p:2:bo");
+    expect(screen.getByText("No picks yet.")).toBeInTheDocument();
+  });
+  it("shows everyone in a group as a table and as rounds for narrow screens", async () => {
+    show(midDraft());
+    await userEvent.selectOptions(picker(), "g:1");
+    const rows = within(screen.getByRole("table")).getAllByRole("row");
     expect(rows[1]).toHaveTextContent("Square 4");
     expect(rows[1]).toHaveTextContent("Square 5 (auto)");
     // Pick 3 snakes back to Sam's column in round 2.
     expect(within(rows[2]).getByText("On the clock")).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText("Show group"), "2");
+    const round2 = screen.getByRole("region", { name: "Round 2" });
+    expect(round2).toHaveTextContent("Sam: On the clock");
+    const round1 = screen.getByRole("region", { name: "Round 1" });
+    expect(round1).toHaveTextContent("Me (you): Square 4");
+    expect(round1).toHaveTextContent("Sam: Square 5 (auto)");
+    await userEvent.selectOptions(picker(), "g:2");
     expect(screen.getByRole("table")).toHaveTextContent("Ada");
   });
 });
@@ -552,7 +596,9 @@ describe("room tabs", () => {
   });
   it("uses tabs at every width: no wide layout hides them", () => {
     const css = readFileSync(join(__dirname, "DraftRoom.module.css"), "utf8");
-    expect(css).not.toMatch(/min-width:\s*960px/);
+    expect(css).not.toMatch(/\.tabs\s*\{[^}]*display:\s*none/);
     expect(css).not.toMatch(/grid-template-columns:\s*3fr/);
+    // The one column may not grow past the screen with a wide table inside it.
+    expect(css).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   });
 });
