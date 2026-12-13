@@ -61,6 +61,7 @@ export function mockPoolQueries() {
     recordImport: vi.fn(),
     insertSubmissions: vi.fn(),
     countSubmissions: vi.fn(),
+    listSubmissionTexts: vi.fn().mockResolvedValue([]),
     firstSubmissionOfImport: vi.fn(),
     updateSubmission: vi.fn(),
     deleteSubmission: vi.fn().mockResolvedValue(true),

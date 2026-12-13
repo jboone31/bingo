@@ -8,11 +8,13 @@ import { withTransaction } from "@/lib/db/server";
 import { appendLeagueEvent } from "@/lib/events/append";
 import { poolChanged } from "@/lib/events/payload";
 import { assertAllowed, lockLeagueForMember } from "@/lib/leagues/guard";
+import { dropDuplicates } from "@/lib/pool/duplicates";
 import { importCsv } from "@/lib/pool/importCsv";
 import { MAX_CSV_BYTES, PREVIEW_ROWS } from "@/lib/pool/limits";
 import {
   countSubmissions,
   insertSubmissions,
+  listSubmissionTexts,
   recordImport,
 } from "@/lib/pool/queries";
 import { canAddSubmissions, canEditPool } from "@/lib/pool/rules";
@@ -29,7 +31,9 @@ interface ImportInput {
 
 /**
  * POST /api/leagues/[leagueId]/submissions/import: the admin adds a CSV to the pool.
- * All or nothing. With `dryRun` it only checks the file and returns a preview.
+ * All or nothing for problems in the file. Rows whose text is already in the pool, or
+ * repeated earlier in the file, are skipped and counted. With `dryRun` it only checks
+ * the file and returns a preview.
  */
 export const POST = handle<ImportInput, { leagueId: string }>({
   parse: async (request, params) => {
@@ -70,19 +74,24 @@ export const POST = handle<ImportInput, { leagueId: string }>({
           { status: 422 },
         );
       }
+      const { rows, skipped } = dropDuplicates(
+        result.rows,
+        await listSubmissionTexts(tx, input.leagueId),
+      );
       const currentCount = await countSubmissions(tx, input.leagueId);
       assertAllowed(
         canAddSubmissions({
           status: league.status,
           actorRole: role,
           currentCount,
-          adding: result.rows.length,
+          adding: rows.length,
         }),
       );
       if (input.dryRun) {
         return ok({
-          rowCount: result.rows.length,
-          preview: result.rows.slice(0, PREVIEW_ROWS),
+          rowCount: rows.length,
+          skipped,
+          preview: rows.slice(0, PREVIEW_ROWS),
         });
       }
 
@@ -90,18 +99,20 @@ export const POST = handle<ImportInput, { leagueId: string }>({
         tx,
         input.leagueId,
         input.requestId,
-        result.rows.length,
+        rows.length,
       );
       if (record.existing) {
         return ok({ imported: record.rowCount, alreadyImported: true });
       }
-      await insertSubmissions(tx, input.leagueId, record.importId, result.rows);
-      await appendLeagueEvent(
-        tx,
-        input.leagueId,
-        user.id,
-        poolChanged("imported", result.rows.length),
-      );
-      return ok({ imported: result.rows.length }, 201);
+      await insertSubmissions(tx, input.leagueId, record.importId, rows);
+      if (rows.length > 0) {
+        await appendLeagueEvent(
+          tx,
+          input.leagueId,
+          user.id,
+          poolChanged("imported", rows.length),
+        );
+      }
+      return ok({ imported: rows.length, skipped }, 201);
     }),
 });

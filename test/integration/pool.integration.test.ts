@@ -7,6 +7,7 @@ import {
   deleteSubmission,
   firstSubmissionOfImport,
   insertSubmissions,
+  listSubmissionTexts,
   recordImport,
   updateSubmission,
 } from "@/lib/pool/queries";
@@ -228,6 +229,22 @@ describe.skipIf(!hasDb)("pool", { timeout: 60_000 }, () => {
       expect(await withTransaction((tx) => countSubmissions(tx, l))).toBe(3);
     });
 
+    it("lists a league's texts, for the CSV duplicate check", async () => {
+      const l = await createLeague(admin);
+      const other = await createLeague(admin);
+      const rows = (text: string) => [{ text, submitter: "", category: "" }];
+      await withTransaction(async (tx) => {
+        const a = await recordImport(tx, l, randomUUID(), 2);
+        await insertSubmissions(tx, l, a.importId, [
+          ...rows("One"),
+          ...rows("Two"),
+        ]);
+        const b = await recordImport(tx, other, randomUUID(), 1);
+        await insertSubmissions(tx, other, b.importId, rows("Elsewhere"));
+      });
+      const texts = await withTransaction((tx) => listSubmissionTexts(tx, l));
+      expect([...texts].sort()).toEqual(["One", "Two"]);
+    });
     it("finds the first row of an import, or null once it is deleted", async () => {
       const l = await createLeague(admin);
       const record = await withTransaction((tx) =>

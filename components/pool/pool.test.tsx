@@ -216,6 +216,56 @@ describe("ImportCsvPanel", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("reports skipped duplicates in the preview and after the import", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          reply(200, {
+            ok: true,
+            rowCount: 2,
+            skipped: 3,
+            preview: [{ text: "A", submitter: "Sam", category: "X" }],
+          }),
+        )
+        .mockResolvedValueOnce(
+          reply(201, { ok: true, imported: 2, skipped: 3 }),
+        ),
+    );
+    wrap(<ImportCsvPanel leagueId="L1" />);
+    await userEvent.upload(
+      screen.getByLabelText("CSV file"),
+      fileWith("text\nA"),
+    );
+    expect(await screen.findByText(/3 duplicates skipped/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Import 2" }));
+    expect(
+      await screen.findByText(/Imported 2 squares\. 3 duplicates skipped/),
+    ).toBeInTheDocument();
+  });
+
+  it("offers no import when every row is a duplicate", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          reply(200, { ok: true, rowCount: 0, skipped: 1, preview: [] }),
+        ),
+    );
+    wrap(<ImportCsvPanel leagueId="L1" />);
+    await userEvent.upload(
+      screen.getByLabelText("CSV file"),
+      fileWith("text\nA"),
+    );
+    expect(await screen.findByText(/1 duplicate skipped/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Import/ })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Choose another file" }),
+    ).toBeInTheDocument();
+  });
+
   it("lists row problems and offers no import button", async () => {
     vi.stubGlobal(
       "fetch",

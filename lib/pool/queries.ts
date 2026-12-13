@@ -80,6 +80,18 @@ export async function countSubmissions(
   return Number(rows[0].n);
 }
 
+/** The text of every submission in the league, for the CSV duplicate check. */
+export async function listSubmissionTexts(
+  tx: QueryRunner,
+  leagueId: string,
+): Promise<string[]> {
+  const { rows } = await tx.query(
+    `select text from public.submissions where league_id = $1`,
+    [leagueId],
+  );
+  return rows.map((r) => String(r.text));
+}
+
 /** The first submission created by an import, or `null` if it was deleted since. */
 export async function firstSubmissionOfImport(
   tx: QueryRunner,

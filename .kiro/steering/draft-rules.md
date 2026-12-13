@@ -34,10 +34,12 @@ for behavior. Specs refine them but should not contradict them. Items marked
 - The admin can bulk-load by CSV (columns: submission text, submitter, category) or
   add one at a time. A league can be created with an empty pool.
 - Submitter names are always visible to players.
-- Duplicates are allowed. Every submission has a unique row id, so identical text is
-  still a distinct square. Cleaning up is the admin's job (edit or delete rows).
+- Every submission has a unique row id. Adding a square by hand allows identical text
+  (the admin can do so on purpose, and edit or delete rows to clean up).
 - A CSV upload adds to the pool; it never replaces it. An upload with any invalid
-  row imports nothing.
+  row imports nothing. Rows whose text is already in the pool, or repeated earlier in
+  the file, are skipped and counted (text compared ignoring case and extra spaces;
+  submitter and category are not compared; the first row wins).
 
 ## Pre-Draft
 

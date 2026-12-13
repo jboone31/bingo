@@ -56,7 +56,7 @@ say so in the spec and update this file.
   keys that tie each row to the player's league membership and to rows in the same
   league, so leaving or deleting cascades and cross-league references are impossible.
 - Other tables point at a submission by its `id`. Never rely on submission text
-  being unique: duplicates are allowed by design.
+  being unique: hand-added duplicates are allowed, only CSV uploads skip them.
 - Prefer constraints and unique indexes over application checks for rules the data
   must always satisfy.
 - Migrations are numbered `NNNN_name.sql`, each in its own `begin; ... commit;`.

@@ -27,7 +27,7 @@ import { POST } from "./route";
 
 const params = { params: Promise.resolve({ leagueId: LEAGUE_ID }) };
 const send = (body: unknown) => POST(jsonRequest("POST", body), params);
-const CSV = "text,submitter,category\nA,Sam,X\nA,Sam,X\nB,,\n";
+const CSV = "text,submitter,category\nA,Sam,X\n a ,Alex,Y\nB,,\n";
 
 beforeEach(() => {
   Object.assign(q, mockQueries());
@@ -91,9 +91,9 @@ describe("POST /api/leagues/[leagueId]/submissions/import", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       ok: true,
-      rowCount: 3,
+      rowCount: 2,
+      skipped: 1,
       preview: [
-        { text: "A", submitter: "Sam", category: "X" },
         { text: "A", submitter: "Sam", category: "X" },
         { text: "B", submitter: "", category: "" },
       ],
@@ -102,16 +102,37 @@ describe("POST /api/leagues/[leagueId]/submissions/import", () => {
     expect(p.insertSubmissions).not.toHaveBeenCalled();
   });
 
-  it("imports every row, keeping duplicates, and returns 201", async () => {
+  it("skips repeats inside the file, keeps the first, and returns 201", async () => {
     const res = await send({ csv: CSV, requestId: REQUEST_ID });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ ok: true, imported: 3 });
-    expect(p.insertSubmissions.mock.calls[0][3]).toHaveLength(3);
+    expect(await res.json()).toEqual({ ok: true, imported: 2, skipped: 1 });
+    expect(p.insertSubmissions.mock.calls[0][3]).toEqual([
+      { text: "A", submitter: "Sam", category: "X" },
+      { text: "B", submitter: "", category: "" },
+    ]);
+    expect(p.recordImport.mock.calls[0][3]).toBe(2);
     expect(ev.appendLeagueEvent).toHaveBeenCalledTimes(1);
     expect(ev.appendLeagueEvent).toHaveBeenCalledWith({}, LEAGUE_ID, USER_ID, {
       type: "pool_changed",
-      payload: { kind: "imported", count: 3 },
+      payload: { kind: "imported", count: 2 },
     });
+  });
+  it("skips rows already in the pool, and the cap counts only new rows", async () => {
+    p.listSubmissionTexts.mockResolvedValue(["b", "Other"]);
+    p.countSubmissions.mockResolvedValue(4999);
+    const res = await send({ csv: CSV, requestId: REQUEST_ID });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ ok: true, imported: 1, skipped: 2 });
+    expect(p.insertSubmissions.mock.calls[0][3]).toEqual([
+      { text: "A", submitter: "Sam", category: "X" },
+    ]);
+  });
+  it("when every row is a duplicate it adds nothing and records no event", async () => {
+    p.listSubmissionTexts.mockResolvedValue(["a", "b"]);
+    const res = await send({ csv: CSV, requestId: REQUEST_ID });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ ok: true, imported: 0, skipped: 3 });
+    expect(ev.appendLeagueEvent).not.toHaveBeenCalled();
   });
 
   it("returns 422 with row errors and imports nothing for a bad file", async () => {
@@ -154,7 +175,7 @@ describe("POST /api/leagues/[leagueId]/submissions/import", () => {
   });
 
   it("409 pool_full when the file would pass the cap", async () => {
-    p.countSubmissions.mockResolvedValue(4998);
+    p.countSubmissions.mockResolvedValue(4999);
     const res = await send({ csv: CSV, requestId: REQUEST_ID });
     expect(res.status).toBe(409);
     expect(await res.json()).toEqual({ ok: false, reason: "pool_full" });

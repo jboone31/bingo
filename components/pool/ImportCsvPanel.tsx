@@ -13,6 +13,8 @@ import styles from "./Pool.module.css";
 
 interface Preview {
   rowCount: number;
+  /** Rows left out because their text is already in the pool or repeated. */
+  skipped?: number;
   preview: { text: string; submitter: string; category: string }[];
 }
 
@@ -28,6 +30,9 @@ type State =
   | { kind: "ready"; csv: string; result: Preview }
   | { kind: "problems"; result: Problems }
   | { kind: "importing"; csv: string; result: Preview };
+
+const skippedText = (n: number) =>
+  `${n} duplicate${n === 1 ? "" : "s"} skipped (already in the pool or repeated in the file)`;
 
 /**
  * Choose a CSV, check it without saving (preview), then import it. Uploads add to
@@ -93,11 +98,14 @@ export function ImportCsvPanel({ leagueId }: { leagueId: string }) {
       const res = await send(csv, false);
       const data = (await res.json().catch(() => ({}))) as {
         imported?: number;
+        skipped?: number;
         reason?: string;
       };
       if (res.ok) {
+        const skipped = data.skipped ?? 0;
         toast.show(
-          `Imported ${data.imported ?? result.rowCount} squares.`,
+          `Imported ${data.imported ?? result.rowCount} squares.` +
+            (skipped > 0 ? ` ${skippedText(skipped)}.` : ""),
           "success",
         );
         reset();
@@ -120,8 +128,9 @@ export function ImportCsvPanel({ leagueId }: { leagueId: string }) {
         Upload a CSV with a header row (<code>text</code>,{" "}
         <code>submitter</code>, <code>category</code>). Separate several
         submitters with a semicolon, like <code>Sam; Alex</code>. Rows are added
-        to the pool, including duplicates. If any row has a problem, nothing is
-        imported.{" "}
+        to the pool. A row whose text is already in the pool, or repeated
+        earlier in the file, is skipped (capitalization and extra spaces are
+        ignored). If any row has a problem, nothing is imported.{" "}
         <a href={templateHref} download="pool-template.csv">
           Download template
         </a>
@@ -169,6 +178,11 @@ export function ImportCsvPanel({ leagueId }: { leagueId: string }) {
             {state.result.rowCount} square
             {state.result.rowCount === 1 ? "" : "s"} ready to import
           </strong>
+          {(state.result.skipped ?? 0) > 0 ? (
+            <p className={styles.muted}>
+              {skippedText(state.result.skipped ?? 0)}.
+            </p>
+          ) : null}
           <ul className={styles.preview}>
             {state.result.preview.map((row, i) => (
               <li key={i}>
@@ -187,15 +201,17 @@ export function ImportCsvPanel({ leagueId }: { leagueId: string }) {
             </p>
           ) : null}
           <div className={styles.actions}>
-            <Button loading={state.kind === "importing"} onClick={confirm}>
-              Import {state.result.rowCount}
-            </Button>
+            {state.result.rowCount > 0 ? (
+              <Button loading={state.kind === "importing"} onClick={confirm}>
+                Import {state.result.rowCount}
+              </Button>
+            ) : null}
             <Button
               variant="ghost"
               onClick={reset}
               disabled={state.kind === "importing"}
             >
-              Cancel
+              {state.result.rowCount > 0 ? "Cancel" : "Choose another file"}
             </Button>
           </div>
         </div>
